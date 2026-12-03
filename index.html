@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Коли світло — бот</title>
+<meta name="description" content="Telegram-бот «Коли світло»: графік відключень світла за вашою адресою, ремонти, аварії та сповіщення за 15 хвилин до відключення.">
+<meta property="og:title" content="Коли світло — графік відключень за вашою адресою">
+<meta property="og:description" content="Графік на сьогодні й завтра, ремонти й аварії по вашому будинку та сповіщення в Telegram. Поки що — Миколаївська область.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="uk_UA">
+<meta name="theme-color" content="#0a1330">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1330'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%233ccf78' stroke-width='7' stroke-dasharray='5 2.5'/%3E%3Cpath d='M35 13 21 35h10l-3 16 15-23H33z' fill='%23ffd54a'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/FixelDisplay-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* VOICE everyday, calm and useful: людина ввечері без світла, з телефоном
+   IDEA доба як циферблат: кільце з 48 півгодин зелений/бурштиновий/червоний, як на аватарці бота
+   PICTURE велике кільце прикладу дня зі стрілкою «зараз» і стрічкою повідомлень бота за цей день; знизу вулиця з будинками, де частина вікон темна
+   COLOUR нічний синій фон на всю сторінку, теплий білий текст, жовтий як блискавка; зелений, бурштиновий, червоний лише для графіка
+   TYPE Fixel Display Bold + Fixel Text (український шрифт MacPaw, є ґ, ї, є)
+   LAYOUT ноутбук: заголовок і кнопка вгорі, під ними кільце ліворуч і стрічка праворуч; телефон: заголовок, кнопка, кільце, стрічка */
+@font-face{font-family:"Fixel Display";src:url(fonts/FixelDisplay-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Fixel Text";src:url(fonts/FixelText-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Fixel Text";src:url(fonts/FixelText-SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{color-scheme:dark;--bg:#0a1330;--bg2:#0f1b42;--panel:#15224f;--line:#26366e;--ink:#f4efe4;--mute:#b0b8d3;--acc:#ffd54a;--g:#3ccf78;--y:#f5b13a;--r:#f0564b;--rad:14px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Fixel Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Fixel Display","Fixel Text",system-ui,sans-serif;font-weight:700;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5.2vw,54px);max-width:17em}
+h2{font-size:clamp(26px,3.4vw,38px);max-width:20em}
+h3{font-size:19px;letter-spacing:-.01em;line-height:1.25}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.mute{color:var(--mute)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:12px;background:var(--acc);color:#0a1330;font-weight:600;font-size:17px;text-decoration:none;transition:background .15s,transform .15s}
+.btn:hover{background:#ffe27e}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,.nav a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn.sm{min-height:44px;padding:0 16px;font-size:15px}
+/* header */
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;min-height:44px;font-family:"Fixel Display",sans-serif;font-weight:700;font-size:19px;text-decoration:none;margin-right:auto;white-space:nowrap}
+.logo svg{width:34px;height:34px;flex:none}
+.nav{display:flex;gap:4px}
+.nav a{padding:12px 10px;border-radius:8px;text-decoration:none;color:var(--mute);font-size:15px}
+.nav a:hover{color:var(--ink);background:var(--panel)}
+/* hero */
+.hero{padding-bottom:0;position:relative}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 48px;align-items:end}
+.lead .sub{grid-column:1;font-size:18px;color:var(--mute);max-width:36em;margin-top:16px}
+.cta{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.cta small{color:var(--mute);font-size:14px}
+.day{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:clamp(28px,4vw,48px)}
+.dial{position:relative;aspect-ratio:1;width:100%;max-width:440px;justify-self:center}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.dial text{font:600 14px "Fixel Text",sans-serif;fill:var(--mute)}
+.mid{position:absolute;inset:27%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+.mid b{font-family:"Fixel Display",sans-serif;font-size:clamp(26px,4vw,36px);letter-spacing:-.02em}
+.mid span{font-size:14px;color:var(--mute);line-height:1.35}
+.dot{display:inline-block;width:.72em;height:.72em;border-radius:50%;vertical-align:baseline;margin-right:.35em;flex:none}
+.g{background:var(--g)}.y{background:var(--y)}.r{background:var(--r)}
+.feed{display:flex;flex-direction:column;gap:12px}
+.feed .cap{font-size:14px;color:var(--mute)}
+.msg{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad) var(--rad) var(--rad) 4px;padding:12px 16px 10px;max-width:440px;white-space:pre-line;font-size:16px;line-height:1.45;position:relative}
+.msg time{display:block;text-align:right;font-size:13px;color:var(--mute);margin-top:4px}
+.msg.next{background:transparent;border-style:dashed;color:var(--mute)}
+.street{display:block;width:100%;height:clamp(70px,9vw,110px);margin-top:clamp(24px,4vw,40px)}
+.street-wrap{padding:0;line-height:0}
+.note{font-size:14px;color:var(--mute)}
+/* steps */
+.alt{background:var(--bg2)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 32px;margin-bottom:clamp(24px,3vw,40px)}
+.head p{max-width:30em;color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:0}
+.steps li{padding:20px 20px 22px;border-radius:var(--rad);background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.steps svg{width:44px;height:44px}
+.steps p{color:var(--mute);font-size:15.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.chip{font-size:13.5px;padding:3px 9px;border-radius:7px;background:var(--panel);white-space:nowrap}
+/* buttons + alerts */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.kb{display:flex;flex-direction:column;gap:12px}
+.key{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:16px;align-items:center;padding:14px;border-radius:var(--rad);background:var(--panel);border:1px solid var(--line)}
+.key b{display:block;text-align:center;padding:12px 8px;border-radius:10px;background:#22306a;font-weight:600;font-size:15.5px;white-space:nowrap}
+.key span{color:var(--mute);font-size:15.5px}
+.alerts{display:flex;flex-direction:column;gap:14px}
+.alerts .msg{max-width:none}
+.alerts p{font-size:15px;color:var(--mute);margin-top:6px;padding-left:4px}
+/* colours + addresses */
+.legend{display:flex;flex-direction:column;gap:14px}
+.row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:start}
+.strip{display:flex;gap:3px;padding-top:6px}
+.strip i{height:14px;flex:1;border-radius:3px}
+.row h3{margin-bottom:2px}
+.row p{color:var(--mute);font-size:15.5px}
+.addr{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.addr li{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--rad);background:var(--panel);border:1px solid var(--line)}
+.addr .ic{width:36px;height:36px;flex:none}
+.addr .t{flex:1}
+.addr .t span{display:block;color:var(--mute);font-size:14px}
+.addr .st{font-size:14px;color:var(--mute);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.addr .st::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid var(--mute)}
+.addr .st.on{color:var(--ink)}
+.addr .st.on::before{background:var(--acc);border-color:var(--acc)}
+.sample{font-size:13.5px;color:var(--mute);margin-top:10px}
+/* data */
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fact{padding:20px;border-top:3px solid var(--line)}
+.fact h3{margin-bottom:8px}
+.fact p{color:var(--mute);font-size:15.5px}
+.fact a{color:var(--ink);text-underline-offset:3px}
+.end{text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:center}
+.end p{color:var(--mute);margin-top:10px;max-width:34em}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media(max-width:900px){
+.nav{display:none}
+.steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+.two,.facts{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+.lead,.end{grid-template-columns:minmax(0,1fr)}
+.cta{grid-column:1;grid-row:auto}
+.day{grid-template-columns:minmax(0,1fr)}
+.dial{max-width:360px}
+.msg{max-width:none}
+}
+@media(max-width:520px){
+body{font-size:16px}
+.steps{grid-template-columns:minmax(0,1fr)}
+.key{grid-template-columns:minmax(0,1fr);gap:8px}
+.row{grid-template-columns:minmax(0,1fr);gap:6px}
+.btn{width:100%}
+.top .btn{width:auto}
+.lead .sub{font-size:17px}
+}
+@media(prefers-reduced-motion:no-preference){
+.hand{transition:transform .6s ease}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 36 36"><path d="M6 17 18 7l12 10v13H6z" fill="var(--panel)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><rect x="14" y="19" width="8" height="7" rx="1.5" fill="var(--acc)"/></symbol>
+  <symbol id="i-parents" viewBox="0 0 36 36"><path d="M4 20 13 12l9 8v10H4z" fill="var(--panel)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><path d="M19 15l7-6 7 6v15h-8" fill="none" stroke="var(--mute)" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="21" width="6" height="5" rx="1.2" fill="var(--acc)"/></symbol>
+  <symbol id="i-work" viewBox="0 0 36 36"><rect x="9" y="5" width="18" height="25" rx="2" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><g fill="var(--line)"><rect x="13" y="9" width="4" height="3" rx="1"/><rect x="19" y="9" width="4" height="3" rx="1"/><rect x="13" y="15" width="4" height="3" rx="1"/><rect x="13" y="21" width="4" height="3" rx="1"/><rect x="19" y="21" width="4" height="3" rx="1"/></g><rect x="19" y="15" width="4" height="3" rx="1" fill="var(--acc)"/></symbol>
+</svg>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Коли світло, на початок">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="var(--g)" stroke-width="7" stroke-dasharray="4.2 1.56"/><path d="M35 12 20 35h11l-3 17 16-24H33z" fill="var(--acc)"/></svg>
+      Коли світло
+    </a>
+    <nav class="nav" aria-label="Розділи">
+      <a href="#start">Як почати</a>
+      <a href="#alerts">Сповіщення</a>
+      <a href="#colors">Кольори</a>
+      <a href="#data">Звідки дані</a>
+    </nav>
+    <a class="btn sm" href="https://t.me/koli_svitlo_bot">Відкрити бота</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="band hero" aria-labelledby="h1">
+  <div class="wrap">
+    <div class="lead">
+      <h1 id="h1">Графік відключень світла за&nbsp;вашою адресою</h1>
+      <p class="sub">Telegram-бот показує графік на сьогодні й завтра, ремонти та&nbsp;аварії по&nbsp;вашому будинку і попереджає за&nbsp;15&nbsp;хвилин до&nbsp;відключення. Поки що працює для Миколаївської області.</p>
+      <div class="cta">
+        <a class="btn" href="https://t.me/koli_svitlo_bot">Відкрити бота в&nbsp;Telegram</a>
+        <small>@koli_svitlo_bot · неофіційний бот</small>
+      </div>
+    </div>
+
+    <div class="day">
+      <figure class="dial" style="margin:0" aria-label="Приклад дня: відключення 06:00–09:00 і 17:00–20:00, зараз 15:20, світло є">
+        <svg id="dial" aria-hidden="true"></svg>
+        <div class="mid">
+          <span>Зараз <span class="num">15:20</span></span>
+          <b><span class="dot g"></span>Світло є</b>
+          <span>далі з&nbsp;<span class="num">16:00</span><br>можливе відключення</span>
+        </div>
+      </figure>
+      <div class="feed" aria-label="Повідомлення бота за цей день">
+        <p class="cap">Так виглядає один день у чаті з ботом</p>
+        <div class="msg"><b>Через 15 хв можливе відключення</b>
+<span class="dot y"></span>05:00–10:00
+<span class="dot r"></span>Відключення: 06:00–09:00<time>04:45</time></div>
+        <div class="msg"><span class="dot r"></span><b>Світло вимкнули</b> (ГПВ 1.1)
+За графіком увімкнуть між 09:00 і 10:00<time>06:02</time></div>
+        <div class="msg"><span class="dot g"></span><b>Світло повернулось</b><time>09:14</time></div>
+        <div class="msg next">о 15:45 прийде наступне попередження</div>
+        <p class="note">Приклад дня, не реальний графік.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="street-wrap" aria-hidden="true"><svg class="street" id="street" preserveAspectRatio="xMidYMax slice"></svg></div>
+
+<section class="band alt" id="start" aria-labelledby="h-start">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="h-start">Адресу вказуєте один раз</h2>
+      <p>Далі бот сам стежить за графіком і пише, коли щось змінюється. Нічого оновлювати вручну не треба.</p>
+    </div>
+    <ol class="steps">
+      <li><svg viewBox="0 0 44 44" data-q="1" aria-hidden="true"></svg><h3>Натисніть /start</h3><p>Відкрийте @koli_svitlo_bot у&nbsp;Telegram і запустіть його.</p></li>
+      <li><svg viewBox="0 0 44 44" data-q="2" aria-hidden="true"></svg><h3>Оберіть адресу кнопками</h3><div class="chips"><span class="chip">дільниця</span><span class="chip">населений пункт</span><span class="chip">вулиця</span><span class="chip">будинок</span></div><p>Або напишіть назву: пошук пробачає помилки й&nbsp;російську розкладку.</p></li>
+      <li><svg viewBox="0 0 44 44" data-q="3" aria-hidden="true"></svg><h3>Бот визначить чергу</h3><p>Черги ГПВ і ГАВ будинку бот бере з&nbsp;даних обленерго, вгадувати їх не потрібно.</p></li>
+      <li><svg viewBox="0 0 44 44" data-q="4" aria-hidden="true"></svg><h3>Отримуйте графік</h3><p>Графік на сьогодні й завтра одразу, далі сповіщення про кожну зміну.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="alerts" aria-labelledby="h-alerts">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="h-alerts">Три кнопки меню і сповіщення</h2>
+      <p>Бот відповідає на кнопки меню, а важливе надсилає сам.</p>
+    </div>
+    <div class="two">
+      <div class="kb">
+        <div class="key"><b>Мій графік</b><span>Графік ГПВ на сьогодні й завтра з&nbsp;позначкою «зараз», ремонти й аварії, що буде далі.</span></div>
+        <div class="key"><b>Світло зараз</b><span>Чи є світло прямо зараз за&nbsp;даними обленерго і до&nbsp;котрої за&nbsp;графіком.</span></div>
+        <div class="key"><b>Мої адреси</b><span>Додати, перейменувати чи видалити адресу, увімкнути або вимкнути сповіщення.</span></div>
+      </div>
+      <div class="alerts">
+        <div><div class="msg"><b>Графік змінився</b>
+скасовано: <span class="dot r"></span>17:00–18:00 відключення</div><p>Пишемо, що саме змінилось, а не просто «графік оновлено».</p></div>
+        <div><div class="msg"><b>Графік на завтра, 05.12</b></div><p>Щойно обленерго викладе графік на завтра.</p></div>
+        <div><div class="msg"><b>Через 15 хв — планові роботи</b>
+10:00–16:00</div><p>Планові ремонти й аварії саме по вашому будинку.</p></div>
+        <p class="sample">Дати й час у повідомленнях наведено для прикладу.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="colors" aria-labelledby="h-colors">
+  <div class="wrap two">
+    <div>
+      <h2 id="h-colors" style="margin-bottom:28px">Що означають кольори</h2>
+      <div class="legend">
+        <div class="row"><div class="strip"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i></div><div><h3>Світло є</h3><p>За графіком відключень немає.</p></div></div>
+        <div class="row"><div class="strip"><i class="g"></i><i class="y"></i><i class="y"></i><i class="r"></i></div><div><h3>Можливе відключення</h3><p>Обленерго може вимкнути світло в цей час, а може й ні. Бот попередить за 15&nbsp;хвилин.</p></div></div>
+        <div class="row"><div class="strip"><i class="r"></i><i class="r"></i><i class="y"></i><i class="g"></i></div><div><h3>Можуть увімкнути</h3><p>Жовтий одразу після червоного: у цей час світло можуть повернути.</p></div></div>
+        <div class="row"><div class="strip"><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i></div><div><h3>Відключення</h3><p>За графіком світла не буде.</p></div></div>
+      </div>
+    </div>
+    <div>
+      <h2 style="margin-bottom:28px">До&nbsp;5 адрес в&nbsp;одному чаті</h2>
+      <ul class="addr">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="t"><b>Дім</b> · основна<span>графік відкривається першим</span></span><span class="st on">сповіщення увімк.</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-parents"/></svg><span class="t"><b>Батьки</b><span>знати, чи є світло в&nbsp;рідних</span></span><span class="st on">сповіщення увімк.</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-work"/></svg><span class="t"><b>Робота</b><span>подивитись графік, коли треба</span></span><span class="st">сповіщення вимк.</span></li>
+      </ul>
+      <p class="sample">Назву адреси обираєте самі. Сповіщення вмикаються для кожної адреси окремо.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="data" aria-labelledby="h-data">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="h-data">Звідки бот бере дані</h2>
+      <p>Чесно про те, як це працює і де можуть бути неточності.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><h3>Сайти обленерго</h3><p>Зараз це Миколаївська область: графік ГПВ, черги будинку й поточний стан беремо з&nbsp;<a href="https://off.energy.mk.ua/">off.energy.mk.ua</a>, ремонти та аварії з&nbsp;<a href="https://www.energy.mk.ua/">energy.mk.ua</a>. Це сайти АТ «Миколаївобленерго».</p></div>
+      <div class="fact"><h3>Перевірка щохвилини</h3><p>Стан черг і графік бот перевіряє щохвилини, ремонти й аварії — раз на&nbsp;5&nbsp;хвилин. Повідомлення надсилає сам, щойно щось змінилось.</p></div>
+      <div class="fact"><h3>Бот неофіційний</h3><p>Його зробив житель області, обленерго до&nbsp;нього не причетне. Буває, що обленерго оновлює статус із&nbsp;запізненням: тоді бот так і пише. Офіційне джерело — сайт обленерго.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" aria-labelledby="h-end">
+  <div class="wrap end">
+    <div>
+      <h2 id="h-end">Вкажіть адресу і більше не перевіряйте графік вручну</h2>
+      <p>Займе хвилину: /start, кілька кнопок, і бот уже стежить за вашим будинком.</p>
+    </div>
+    <a class="btn" href="https://t.me/koli_svitlo_bot">Відкрити бота в&nbsp;Telegram</a>
+  </div>
+</section>
+</main>
+
+<footer class="band" style="padding-block:24px">
+  <div class="wrap">
+    <span>Коли світло · <a href="https://t.me/koli_svitlo_bot">@koli_svitlo_bot</a> · 2026</span>
+    <span>Неофіційний бот. Дані з сайтів обленерго.</span>
+  </div>
+</footer>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const C={g:'var(--g)',y:'var(--y)',r:'var(--r)'};
+// Sample day by hour ranges [from, to, colour]; half-hour cells
+const plan=[[0,5,'g'],[5,6,'y'],[6,9,'r'],[9,10,'y'],[10,16,'g'],[16,17,'y'],[17,20,'r'],[20,20.5,'y'],[20.5,24,'g']];
+const cells=Array.from({length:48},(_,i)=>{const h=i/2;return plan.find(p=>h>=p[0]&&h<p[1])[2]});
+const NOW=15+20/60;
+const arc=(cx,cy,r1,r2,a1,a2)=>{
+  const p=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)].map(v=>v.toFixed(2)).join(' ');
+  const big=a2-a1>Math.PI?1:0;
+  return `M${p(r2,a1)}A${r2} ${r2} 0 ${big} 1 ${p(r2,a2)}L${p(r1,a2)}A${r1} ${r1} 0 ${big} 0 ${p(r1,a1)}Z`;
+};
+const s=document.getElementById('dial');
+const drawDial=()=>{
+  const W=s.clientWidth;if(!W)return;
+  const c=W/2,R=c-24,r=R*0.74,gap=0.012;
+  let h='';
+  cells.forEach((k,i)=>{
+    const a1=i/48*2*Math.PI+gap,a2=(i+1)/48*2*Math.PI-gap;
+    const past=(i+1)/2<=NOW;
+    h+=`<path d="${arc(c,c,r,R,a1,a2)}" fill="${C[k]}" opacity="${past?0.45:1}"/>`;
+  });
+  for(let t=0;t<24;t++){
+    const a=t/24*2*Math.PI,long=t%6===0;
+    const x1=c+(r-4)*Math.sin(a),y1=c-(r-4)*Math.cos(a),x2=c+(r-(long?14:8))*Math.sin(a),y2=c-(r-(long?14:8))*Math.cos(a);
+    h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--line)" stroke-width="${long?2.5:1.5}"/>`;
+  }
+  [0,6,12,18].forEach(t=>{
+    const a=t/24*2*Math.PI,x=c+(R+13)*Math.sin(a),y=c-(R+13)*Math.cos(a)+5;
+    h+=`<text x="${x}" y="${y}" text-anchor="middle">${String(t).padStart(2,'0')}</text>`;
+  });
+  const a=NOW/24*2*Math.PI;
+  const hx=c+(R+6)*Math.sin(a),hy=c-(R+6)*Math.cos(a),bx=c+(r-20)*Math.sin(a),by=c-(r-20)*Math.cos(a);
+  h+=`<line x1="${bx}" y1="${by}" x2="${hx}" y2="${hy}" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="6" fill="var(--ink)"/>`;
+  s.innerHTML=h;
+};
+const dialObs=new ResizeObserver(drawDial);dialObs.observe(s);
+
+// Street of houses: some windows lit, some dark
+const st=document.getElementById('street');
+const drawStreet=()=>{
+  const W=Math.max(st.clientWidth,360),H=st.clientHeight||100;
+  st.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let seed=7,h='';
+  const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  let x=-10;
+  while(x<W){
+    const w=60+rnd()*70,ht=H*(0.45+rnd()*0.45),y=H-ht,tall=rnd()>0.6;
+    const roof=tall?`<rect x="${x}" y="${y}" width="${w}" height="${ht}" fill="#16234f"/>`:`<path d="M${x} ${y+16}L${x+w/2} ${y-6}L${x+w} ${y+16}V${H}H${x}Z" fill="#16234f"/>`;
+    h+=roof;
+    const lit=rnd()>0.45;
+    const cols=Math.max(2,Math.floor(w/26)),rows=Math.max(1,Math.floor((ht-26)/26));
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+      const wx=x+8+i*((w-16)/cols),wy=y+22+j*26;
+      if(wy+14>H-4)continue;
+      const on=lit&&rnd()>0.25;
+      h+=`<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="${((w-16)/cols-7).toFixed(1)}" height="13" rx="2" fill="${on?'var(--acc)':'#0c1638'}" opacity="${on?0.85:1}"/>`;
+    }
+    x+=w+4+rnd()*10;
+  }
+  st.innerHTML=h;
+};
+const streetObs=new ResizeObserver(drawStreet);streetObs.observe(st);
+
+// Step markers: ring of 4 quarters, n lit
+document.querySelectorAll('svg[data-q]').forEach(el=>{
+  const n=+el.dataset.q;let h='';
+  for(let i=0;i<4;i++){
+    const a1=i/4*2*Math.PI+0.12,a2=(i+1)/4*2*Math.PI-0.12;
+    h+=`<path d="${arc(22,22,13,20,a1,a2)}" fill="${i<n?'var(--acc)':'var(--line)'}"/>`;
+  }
+  el.innerHTML=h;
+});
+}
+</script>
+</body>
+</html>
