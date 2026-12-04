@@ -48,6 +48,9 @@ a{color:inherit}
 .btn:active{transform:translateY(1px)}
 .btn:focus-visible,.nav a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .btn.sm{min-height:44px;padding:0 16px;font-size:15px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--panel)}
+.fact .btn{margin-top:16px;width:auto}
 /* header */
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px)}
@@ -281,7 +284,7 @@ body{font-size:16px}
     <div class="facts">
       <div class="fact"><h3>Сайти обленерго</h3><p>Зараз це Миколаївська область: графік ГПВ, черги будинку й поточний стан беремо з&nbsp;<a href="https://off.energy.mk.ua/">off.energy.mk.ua</a>, ремонти та аварії з&nbsp;<a href="https://www.energy.mk.ua/">energy.mk.ua</a>. Це сайти АТ «Миколаївобленерго».</p></div>
       <div class="fact"><h3>Перевірка щохвилини</h3><p>Стан черг і графік бот перевіряє щохвилини, ремонти й аварії — раз на&nbsp;5&nbsp;хвилин. Повідомлення надсилає сам, щойно щось змінилось.</p></div>
-      <div class="fact"><h3>Бот неофіційний</h3><p>Його зробив житель області на&nbsp;чистому ентузіазмі, обленерго до&nbsp;нього не причетне. Скільки бот проживе — залежить від донатів і&nbsp;вашої підтримки. Буває, що обленерго оновлює статус із&nbsp;запізненням: тоді бот так і пише. Офіційне джерело — сайт обленерго.</p></div>
+      <div class="fact"><h3>Бот неофіційний</h3><p>Його зробив житель області на&nbsp;чистому ентузіазмі, обленерго до&nbsp;нього не причетне. Скільки бот проживе — залежить від донатів і&nbsp;вашої підтримки. Буває, що обленерго оновлює статус із&nbsp;запізненням: тоді бот так і пише. Офіційне джерело — сайт обленерго.</p><a class="btn sm ghost" href="https://send.monobank.ua/jar/81Z88a9WP9" target="_blank" rel="noopener">Підтримати бота</a></div>
     </div>
   </div>
 </section>
@@ -300,7 +303,7 @@ body{font-size:16px}
 <footer class="band" style="padding-block:24px">
   <div class="wrap">
     <span>Коли світло · <a href="https://t.me/koli_svitlo_bot">@koli_svitlo_bot</a> · 2026</span>
-    <span>Неофіційний бот. Дані з сайтів обленерго.</span>
+    <span>Неофіційний бот. Дані з сайтів обленерго. <a href="https://send.monobank.ua/jar/81Z88a9WP9" target="_blank" rel="noopener">Підтримати бота</a></span>
   </div>
 </footer>
 
