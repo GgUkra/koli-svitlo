@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Коли світло — бот</title>
-<meta name="description" content="Telegram-бот «Коли світло»: графік відключень світла за вашою адресою, ремонти, аварії та сповіщення за 15 хвилин до відключення.">
+<title>Коли світло — графік відключень світла в Telegram</title>
+<meta name="description" content="Telegram-бот «Коли світло»: графік відключень світла за вашою адресою на сьогодні й завтра і попередження перед відключенням. Миколаївська, Одеська, Львівська, Вінницька, Кіровоградська, Дніпропетровська, Київська області та Київ.">
 <meta property="og:title" content="Коли світло — графік відключень за вашою адресою">
-<meta property="og:description" content="Графік на сьогодні й завтра, ремонти й аварії по вашому будинку та сповіщення в Telegram. Поки що — Миколаївська область.">
+<meta property="og:description" content="Графік на сьогодні й завтра і попередження в Telegram перед відключенням. 7 областей і Київ.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ggukra.github.io/koli-svitlo/">
 <meta property="og:image" content="https://ggukra.github.io/koli-svitlo/og.png">
@@ -63,7 +63,7 @@ a{color:inherit}
 .hero{padding-bottom:0;position:relative}
 .lead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 48px;align-items:end}
 .lead .sub{grid-column:1;font-size:18px;color:var(--mute);max-width:36em;margin-top:16px}
-.cta{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.cta{grid-column:2;grid-row:1/4;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
 .cta small{color:var(--mute);font-size:14px}
 .day{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:clamp(28px,4vw,48px)}
 .dial{position:relative;aspect-ratio:1;width:100%;max-width:440px;justify-self:center}
@@ -128,6 +128,20 @@ a{color:inherit}
 .end p{color:var(--mute);margin-top:10px;max-width:34em}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+/* regions (2026-12-15) */
+.where{margin-top:12px;font-size:15px;color:var(--mute);max-width:40em}
+.where a{color:var(--ink);text-underline-offset:3px}
+.regions{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+.regions li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;align-content:center;padding:16px 0;border-top:1px solid var(--line)}
+.regions b{font-family:"Fixel Display","Fixel Text",sans-serif;font-size:19px;letter-spacing:-.01em;line-height:1.25}
+.regions span{grid-column:1;color:var(--mute);font-size:15px}
+.regions .chip{grid-column:2;grid-row:1/3;color:var(--ink);font-style:normal}
+.lead .where{grid-column:1}
+.regions li.off b{color:var(--mute)}
+.regions li.off .chip{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.regions-note{margin-top:24px;color:var(--mute);max-width:44em}
+.alerts .msg .who{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+@media(max-width:900px){.regions{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){
 .nav{display:none}
 .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -167,10 +181,10 @@ body{font-size:16px}
       Коли світло
     </a>
     <nav class="nav" aria-label="Розділи">
+      <a href="#regions">Області</a>
       <a href="#start">Як почати</a>
-      <a href="#alerts">Сповіщення</a>
-      <a href="#colors">Кольори</a>
-      <a href="#data">Звідки дані</a>
+      <a href="#alerts">Що вміє</a>
+      <a href="#data">Дані й приватність</a>
     </nav>
     <a class="btn sm" href="https://t.me/koli_svitlo_bot">Відкрити бота</a>
   </div>
@@ -181,7 +195,8 @@ body{font-size:16px}
   <div class="wrap">
     <div class="lead">
       <h1 id="h1">Графік відключень світла за&nbsp;вашою адресою</h1>
-      <p class="sub">Telegram-бот показує графік на сьогодні й завтра, ремонти та&nbsp;аварії по&nbsp;вашому будинку і попереджає за&nbsp;15&nbsp;хвилин до&nbsp;відключення. Поки що працює для Миколаївської області.</p>
+      <p class="sub">Telegram-бот показує графік на сьогодні й завтра і сам попереджає перед відключенням&nbsp;— за&nbsp;15, 30&nbsp;хвилин чи за&nbsp;годину, як оберете.</p>
+      <p class="where">Працює в&nbsp;Миколаївській, Одеській, Львівській, Вінницькій, Кіровоградській, Дніпропетровській, Київській областях і&nbsp;в&nbsp;Києві. <a href="#regions">Звідки дані по&nbsp;кожній</a></p>
       <div class="cta">
         <a class="btn" href="https://t.me/koli_svitlo_bot">Відкрити бота в&nbsp;Telegram</a>
         <small>@koli_svitlo_bot · неофіційний бот</small>
@@ -198,13 +213,16 @@ body{font-size:16px}
         </div>
       </figure>
       <div class="feed" aria-label="Повідомлення бота за цей день">
-        <p class="cap">Так виглядає один день у чаті з ботом</p>
+        <p class="cap">Так виглядає один день у&nbsp;чаті з&nbsp;ботом</p>
+        <div class="msg"><b>Опубліковано графік на&nbsp;завтра</b><time>вчора, 20:14</time></div>
         <div class="msg"><b>Через 15 хв можливе відключення</b>
-<span class="dot y"></span>05:00–10:00
-<span class="dot r"></span>Відключення: 06:00–09:00<time>04:45</time></div>
-        <div class="msg"><span class="dot r"></span><b>Світло вимкнули</b> (ГПВ 1.1)
-За графіком увімкнуть між 09:00 і 10:00<time>06:02</time></div>
-        <div class="msg"><span class="dot g"></span><b>Світло повернулось</b><time>09:14</time></div>
+<span class="dot y"></span><span class="num">05:00–06:00</span> можливе
+<span class="dot r"></span><span class="num">06:00–09:00</span> відключення (3&nbsp;год)
+<span class="dot y"></span><span class="num">09:00–10:00</span> можуть увімкнути
+Без світла від&nbsp;3 до&nbsp;5&nbsp;год<time>04:45</time></div>
+        <div class="msg"><b>Графік на сьогодні змінився</b>
+Відключень стало менше на&nbsp;1&nbsp;год
+<span class="num">16:00–17:00</span>: було <span class="dot r"></span>відключення, тепер <span class="dot y"></span>можливе відключення<time>12:10</time></div>
         <div class="msg next">о 15:45 прийде наступне попередження</div>
         <p class="note">Приклад дня, не реальний графік.</p>
       </div>
@@ -213,55 +231,78 @@ body{font-size:16px}
 </section>
 <div class="street-wrap" aria-hidden="true"><svg class="street" id="street" preserveAspectRatio="xMidYMax slice"></svg></div>
 
-<section class="band alt" id="start" aria-labelledby="h-start">
+<section class="band alt" id="regions" aria-labelledby="h-regions">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="h-regions">Де працює і&nbsp;звідки дані</h2>
+      <p>Там, де обленерго дає графік за&nbsp;адресою, бот сам визначить чергу. Де графік іде за&nbsp;чергами, достатньо обрати свою.</p>
+    </div>
+    <ul class="regions">
+      <li><b>Миколаївська</b><span>АТ «Миколаївобленерго»: графік, ремонти й&nbsp;аварії по&nbsp;будинку</span><i class="chip">за адресою</i></li>
+      <li><b>Одеська</b><span>ДТЕК Одеські електромережі: графік і&nbsp;відключення по&nbsp;будинку</span><i class="chip">за адресою</i></li>
+      <li><b>Львівська</b><span>ПрАТ «Львівобленерго»: графік, ремонти й&nbsp;аварії</span><i class="chip">за адресою</i></li>
+      <li><b>м. Київ</b><span>ДТЕК Київські електромережі, дані YASNO</span><i class="chip">за адресою</i></li>
+      <li><b>Дніпропетровська</b><span>ДТЕК Дніпровські електромережі та&nbsp;ЦЕК, дані YASNO</span><i class="chip">за адресою</i></li>
+      <li><b>Вінницька</b><span>АТ «Вінницяобленерго», через відкрите дзеркало</span><i class="chip">за чергою</i></li>
+      <li><b>Кіровоградська</b><span>Telegram-канал ПрАТ «Кіровоградобленерго»</span><i class="chip">за чергою</i></li>
+      <li><b>Київська</b><span>ДТЕК Київські регіональні електромережі, через відкрите дзеркало</span><i class="chip">за чергою</i></li>
+      <li class="off"><b>Запорізька</b><span>Сайт обленерго зараз не відповідає боту</span><i class="chip">тимчасово недоступна</i></li>
+    </ul>
+    <p class="regions-note">Вашої області немає? Оберіть її в&nbsp;боті й&nbsp;натисніть «Повідомити мене»: напишемо один раз, коли запрацює. Дані Вінницької та&nbsp;Київської областей бот отримує завдяки відкритим проєктам gpv-voe-vinnytsia та&nbsp;outage-data-ua&nbsp;— дякуємо їхнім авторам.</p>
+  </div>
+</section>
+
+<section class="band" id="start" aria-labelledby="h-start">
   <div class="wrap">
     <div class="head">
       <h2 id="h-start">Адресу вказуєте один раз</h2>
-      <p>Далі бот сам стежить за графіком і пише, коли щось змінюється. Нічого оновлювати вручну не треба.</p>
+      <p>Далі бот сам стежить за&nbsp;графіком і&nbsp;пише, коли щось змінюється. Нічого оновлювати вручну не&nbsp;треба.</p>
     </div>
     <ol class="steps">
-      <li><svg viewBox="0 0 44 44" data-q="1" aria-hidden="true"></svg><h3>Натисніть /start</h3><p>Відкрийте @koli_svitlo_bot у&nbsp;Telegram і запустіть його.</p></li>
-      <li><svg viewBox="0 0 44 44" data-q="2" aria-hidden="true"></svg><h3>Оберіть адресу кнопками</h3><div class="chips"><span class="chip">дільниця</span><span class="chip">населений пункт</span><span class="chip">вулиця</span><span class="chip">будинок</span></div><p>Або напишіть назву: пошук пробачає помилки й&nbsp;російську розкладку.</p></li>
-      <li><svg viewBox="0 0 44 44" data-q="3" aria-hidden="true"></svg><h3>Бот визначить чергу</h3><p>Черги ГПВ і ГАВ будинку бот бере з&nbsp;даних обленерго, вгадувати їх не потрібно.</p></li>
-      <li><svg viewBox="0 0 44 44" data-q="4" aria-hidden="true"></svg><h3>Отримуйте графік</h3><p>Графік на сьогодні й завтра одразу, далі сповіщення про кожну зміну.</p></li>
+      <li><svg viewBox="0 0 44 44" data-q="1" aria-hidden="true"></svg><h3>Натисніть /start</h3><p>Відкрийте @koli_svitlo_bot у&nbsp;Telegram і&nbsp;запустіть його.</p></li>
+      <li><svg viewBox="0 0 44 44" data-q="2" aria-hidden="true"></svg><h3>Оберіть область і&nbsp;адресу</h3><div class="chips"><span class="chip">населений пункт</span><span class="chip">вулиця</span><span class="chip">будинок</span></div><p>Кнопками або назвою: пошук пробачає помилки й&nbsp;російську розкладку.</p></li>
+      <li><svg viewBox="0 0 44 44" data-q="3" aria-hidden="true"></svg><h3>Бот визначить чергу</h3><p>Чергу будинку бот бере з&nbsp;даних обленерго. Якщо в&nbsp;будинку кілька груп, спитає вашу&nbsp;— вона є&nbsp;в&nbsp;квитанції.</p></li>
+      <li><svg viewBox="0 0 44 44" data-q="4" aria-hidden="true"></svg><h3>Отримуйте графік</h3><p>Графік на сьогодні й&nbsp;завтра одразу, далі&nbsp;— попередження і&nbsp;кожна зміна.</p></li>
     </ol>
   </div>
 </section>
 
-<section class="band" id="alerts" aria-labelledby="h-alerts">
+<section class="band alt" id="alerts" aria-labelledby="h-alerts">
   <div class="wrap">
     <div class="head">
-      <h2 id="h-alerts">Чотири кнопки меню і сповіщення</h2>
-      <p>Бот відповідає на кнопки меню, а важливе надсилає сам.</p>
+      <h2 id="h-alerts">П’ять кнопок меню і&nbsp;сповіщення</h2>
+      <p>Бот відповідає на кнопки меню, а&nbsp;важливе надсилає сам.</p>
     </div>
     <div class="two">
       <div class="kb">
-        <div class="key"><b>Графік текстом</b><span>Графік ГПВ на сьогодні й завтра з&nbsp;позначкою «зараз», ремонти й аварії, що буде далі.</span></div>
-        <div class="key"><b>Графік картинкою</b><span>Те саме однією картинкою: півгодини кольором, ремонти й аварії окремою смугою.</span></div>
-        <div class="key"><b>Світло зараз</b><span>Чи є світло прямо зараз за&nbsp;даними обленерго і до&nbsp;котрої за&nbsp;графіком.</span></div>
-        <div class="key"><b>Мої адреси</b><span>Додати, перейменувати чи видалити адресу, увімкнути або вимкнути сповіщення.</span></div>
+        <div class="key"><b>Графік текстом</b><span>Сьогодні й&nbsp;завтра з&nbsp;позначкою «зараз», ремонти, що буде далі. Статус можна закріпити вгорі чату&nbsp;— бот сам його оновлюватиме.</span></div>
+        <div class="key"><b>Графік картинкою</b><span>Те саме однією картинкою, щоб переслати в&nbsp;сімейний чат. Вигляд картинки можна змінити.</span></div>
+        <div class="key"><b>Світло зараз</b><span>Чи є світло за&nbsp;графіком зараз і&nbsp;коли зміниться&nbsp;— по&nbsp;всіх ваших адресах одразу.</span></div>
+        <div class="key"><b>Мої адреси</b><span>До&nbsp;5 адрес: додати, перейменувати, обрати основну, вимкнути сповіщення для однієї з&nbsp;них.</span></div>
+        <div class="key"><b>Сповіщення</b><span>Які сповіщення надсилати, за&nbsp;скільки попереджати й&nbsp;тиха ніч з&nbsp;23:00 до&nbsp;07:00&nbsp;— без звуку.</span></div>
       </div>
       <div class="alerts">
-        <div><div class="msg"><b>Графік змінився</b>
-скасовано: <span class="dot r"></span>17:00–18:00 відключення</div><p>Пишемо, що саме змінилось, а не просто «графік оновлено».</p></div>
-        <div><div class="msg"><b>Графік на завтра, 05.12</b></div><p>Щойно обленерго викладе графік на завтра.</p></div>
-        <div><div class="msg"><b>Через 15 хв — планові роботи</b>
-10:00–16:00</div><p>Планові ремонти й аварії саме по вашому будинку.</p></div>
-        <p class="sample">Дати й час у повідомленнях наведено для прикладу.</p>
+        <div><div class="msg"><span class="who">Дім · Батьки — ГПВ 1.1</span><b>Через 30 хв відключення</b>
+<span class="dot r"></span><span class="num">17:00–20:00</span> відключення (3&nbsp;год)</div><p>Кілька адрес на&nbsp;одній черзі&nbsp;— одне сповіщення, а&nbsp;не&nbsp;кілька.</p></div>
+        <div><div class="msg"><b>Графік на сьогодні змінився</b>
+<span class="num">17:00–18:00</span>: було <span class="dot r"></span>відключення, тепер <span class="dot g"></span>світло є</div><p>Пишемо, що саме змінилось, а&nbsp;не просто «графік оновлено».</p></div>
+        <div><div class="msg"><b>Через 15 хв&nbsp;— планові роботи</b>
+<span class="num">10:00–16:00</span></div><p>Ремонти й&nbsp;аварії по&nbsp;вашому будинку&nbsp;— там, де обленерго їх публікує.</p></div>
+        <p class="sample">Дати й&nbsp;час у&nbsp;повідомленнях наведено для прикладу.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="band alt" id="colors" aria-labelledby="h-colors">
+<section class="band" id="colors" aria-labelledby="h-colors">
   <div class="wrap two">
     <div>
       <h2 id="h-colors" style="margin-bottom:28px">Що означають кольори</h2>
       <div class="legend">
         <div class="row"><div class="strip"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i></div><div><h3>Світло є</h3><p>За графіком відключень немає.</p></div></div>
-        <div class="row"><div class="strip"><i class="g"></i><i class="y"></i><i class="y"></i><i class="r"></i></div><div><h3>Можливе відключення</h3><p>Обленерго може вимкнути світло в цей час, а може й ні. Бот попередить за 15&nbsp;хвилин.</p></div></div>
-        <div class="row"><div class="strip"><i class="r"></i><i class="r"></i><i class="y"></i><i class="g"></i></div><div><h3>Можуть увімкнути</h3><p>Жовтий одразу після червоного: у цей час світло можуть повернути.</p></div></div>
-        <div class="row"><div class="strip"><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i></div><div><h3>Відключення</h3><p>За графіком світла не буде.</p></div></div>
+        <div class="row"><div class="strip"><i class="g"></i><i class="y"></i><i class="y"></i><i class="r"></i></div><div><h3>Можливе відключення</h3><p>Обленерго може вимкнути світло в&nbsp;цей час, а&nbsp;може й&nbsp;ні. Бот попередить заздалегідь.</p></div></div>
+        <div class="row"><div class="strip"><i class="r"></i><i class="r"></i><i class="y"></i><i class="g"></i></div><div><h3>Можуть увімкнути</h3><p>Жовтий одразу після червоного: у&nbsp;цей час світло можуть повернути.</p></div></div>
+        <div class="row"><div class="strip"><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i></div><div><h3>Відключення</h3><p>За графіком світла не&nbsp;буде.</p></div></div>
       </div>
     </div>
     <div>
@@ -271,30 +312,30 @@ body{font-size:16px}
         <li><svg class="ic" aria-hidden="true"><use href="#i-parents"/></svg><span class="t"><b>Батьки</b><span>знати, чи є світло в&nbsp;рідних</span></span><span class="st on">сповіщення увімк.</span></li>
         <li><svg class="ic" aria-hidden="true"><use href="#i-work"/></svg><span class="t"><b>Робота</b><span>подивитись графік, коли треба</span></span><span class="st">сповіщення вимк.</span></li>
       </ul>
-      <p class="sample">Назву адреси обираєте самі. Сповіщення вмикаються для кожної адреси окремо.</p>
+      <p class="sample">Адреси можуть бути в&nbsp;різних областях. Назву обираєте самі, сповіщення вмикаються для кожної адреси окремо.</p>
     </div>
   </div>
 </section>
 
-<section class="band" id="data" aria-labelledby="h-data">
+<section class="band alt" id="data" aria-labelledby="h-data">
   <div class="wrap">
     <div class="head">
-      <h2 id="h-data">Звідки бот бере дані</h2>
-      <p>Чесно про те, як це працює і де можуть бути неточності.</p>
+      <h2 id="h-data">Дані й&nbsp;приватність</h2>
+      <p>Чесно про те, як це працює і&nbsp;де можуть бути неточності.</p>
     </div>
     <div class="facts">
-      <div class="fact"><h3>Сайти обленерго</h3><p>Зараз це Миколаївська область: графік ГПВ, черги будинку й поточний стан беремо з&nbsp;<a href="https://off.energy.mk.ua/">off.energy.mk.ua</a>, ремонти та аварії з&nbsp;<a href="https://www.energy.mk.ua/">energy.mk.ua</a>. Це сайти АТ «Миколаївобленерго».</p></div>
-      <div class="fact"><h3>Перевірка щохвилини</h3><p>Стан черг і графік бот перевіряє щохвилини, ремонти й аварії — раз на&nbsp;5&nbsp;хвилин. Повідомлення надсилає сам, щойно щось змінилось.</p></div>
-      <div class="fact"><h3>Бот неофіційний</h3><p>Його зробив житель області на&nbsp;чистому ентузіазмі, обленерго до&nbsp;нього не причетне. Скільки бот проживе — залежить від донатів і&nbsp;вашої підтримки. Буває, що обленерго оновлює статус із&nbsp;запізненням: тоді бот так і пише. Офіційне джерело — сайт обленерго.</p><a class="btn sm ghost" href="https://send.monobank.ua/jar/81Z88a9WP9" target="_blank" rel="noopener">Підтримати бота</a></div>
+      <div class="fact"><h3>Графік&nbsp;— це план</h3><p>Бот бере графіки із&nbsp;сайтів і&nbsp;каналів обленерго та&nbsp;перевіряє їх щохвилини або раз на&nbsp;5&nbsp;хвилин, залежно від джерела. Буває, що обленерго вмикає раніше чи пізніше графіка, а&nbsp;бот показує саме графік і&nbsp;так і&nbsp;пише: «за графіком». Офіційне джерело&nbsp;— сайт обленерго.</p></div>
+      <div class="fact"><h3>Що бот зберігає</h3><p>Ваш Telegram id, адреси з&nbsp;назвами й&nbsp;чергами, налаштування сповіщень. Імен, телефонів і&nbsp;особових рахунків бот не&nbsp;зберігає й&nbsp;нікому нічого не&nbsp;передає. Команда /privacy у&nbsp;боті показує, що збережено, а&nbsp;кнопка «Видалити мої дані» стирає все.</p></div>
+      <div class="fact"><h3>Бот неофіційний</h3><p>Його зробив житель Миколаївської області на&nbsp;ентузіазмі, обленерго до&nbsp;нього не&nbsp;причетні. Скільки бот проживе, залежить від донатів і&nbsp;вашої підтримки.</p><a class="btn sm ghost" href="https://send.monobank.ua/jar/81Z88a9WP9" target="_blank" rel="noopener">Підтримати бота</a></div>
     </div>
   </div>
 </section>
 
-<section class="band alt" aria-labelledby="h-end">
+<section class="band" aria-labelledby="h-end">
   <div class="wrap end">
     <div>
-      <h2 id="h-end">Вкажіть адресу і більше не перевіряйте графік вручну</h2>
-      <p>Займе хвилину: /start, кілька кнопок, і бот уже стежить за вашим будинком.</p>
+      <h2 id="h-end">Вкажіть адресу і&nbsp;більше не перевіряйте графік вручну</h2>
+      <p>Займе хвилину: /start, область, кілька кнопок&nbsp;— і&nbsp;бот уже стежить за&nbsp;вашим графіком.</p>
     </div>
     <a class="btn" href="https://t.me/koli_svitlo_bot">Відкрити бота в&nbsp;Telegram</a>
   </div>
@@ -304,7 +345,7 @@ body{font-size:16px}
 <footer class="band" style="padding-block:24px">
   <div class="wrap">
     <span>Коли світло · <a href="https://t.me/koli_svitlo_bot">@koli_svitlo_bot</a> · 2026</span>
-    <span>Неофіційний бот. Дані з сайтів обленерго. <a href="https://send.monobank.ua/jar/81Z88a9WP9" target="_blank" rel="noopener">Підтримати бота</a></span>
+    <span>Неофіційний бот. Дані з&nbsp;сайтів і&nbsp;каналів обленерго. <a href="https://send.monobank.ua/jar/81Z88a9WP9" target="_blank" rel="noopener">Підтримати бота</a></span>
   </div>
 </footer>
 
