@@ -20,146 +20,169 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1330'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%233ccf78' stroke-width='7' stroke-dasharray='5 2.5'/%3E%3Cpath d='M35 13 21 35h10l-3 16 15-23H33z' fill='%23ffd54a'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/FixelDisplay-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* VOICE everyday, calm and useful: людина ввечері без світла, з телефоном
-   IDEA доба як циферблат: кільце з 48 півгодин зелений/бурштиновий/червоний, як на аватарці бота
-   PICTURE велике кільце прикладу дня зі стрілкою «зараз» і стрічкою повідомлень бота за цей день; знизу вулиця з будинками, де частина вікон темна
-   COLOUR нічний синій фон на всю сторінку, теплий білий текст, жовтий як блискавка; зелений, бурштиновий, червоний лише для графіка
-   TYPE Fixel Display Bold + Fixel Text (український шрифт MacPaw, є ґ, ї, є)
-   LAYOUT ноутбук: заголовок і кнопка вгорі, під ними кільце ліворуч і стрічка праворуч; телефон: заголовок, кнопка, кільце, стрічка */
+/* Концепт (20.12.2026, як quizli.xyz): сторінка — шлях людини, на кожному кроці «спробуйте самі».
+   Стиль — docs/design.md: нічний синій, Fixel, кільце доби; жовтий лише блискавка й головна кнопка; без емодзі. */
 @font-face{font-family:"Fixel Display";src:url(fonts/FixelDisplay-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Fixel Text";src:url(fonts/FixelText-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Fixel Text";src:url(fonts/FixelText-SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
-:root{color-scheme:dark;--bg:#0a1330;--bg2:#0f1b42;--panel:#15224f;--line:#26366e;--ink:#f4efe4;--mute:#b0b8d3;--acc:#ffd54a;--g:#3ccf78;--y:#f5b13a;--r:#f0564b;--rad:14px}
+:root{color-scheme:dark;--bg:#0a1330;--bg2:#0f1b42;--panel:#15224f;--key:#22306a;--line:#26366e;--ink:#f4efe4;--mute:#b0b8d3;--acc:#ffd54a;--g:#3ccf78;--y:#f5b13a;--r:#f0564b;--rad:14px;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Fixel Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Fixel Display","Fixel Text",system-ui,sans-serif;font-weight:700;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
-h1{font-size:clamp(32px,5.2vw,54px);max-width:17em}
-h2{font-size:clamp(26px,3.4vw,38px);max-width:20em}
+h1{font-size:clamp(32px,5.2vw,54px);max-width:14em}
+h2{font-size:clamp(26px,3.4vw,38px);max-width:18em}
 h3{font-size:19px;line-height:1.25}
 p{margin:0}
 a{color:inherit}
+button{font:inherit;color:inherit}
 .wrap{max-width:1180px;margin:0 auto}
-.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.alt{background:var(--bg2)}
 .mute{color:var(--mute)}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:12px;background:var(--acc);color:#0a1330;font-weight:600;font-size:16.5px;text-decoration:none;transition:background .15s,transform .15s}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em;flex:none;vertical-align:baseline}
+.g{background:var(--g)}.y{background:var(--y)}.r{background:var(--r)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:12px;background:var(--acc);color:#0a1330;font-weight:600;font-size:16.5px;text-decoration:none;transition:background-color .15s var(--ease),transform .15s var(--ease)}
 .btn:hover{background:#ffe27e}
-.btn:active{transform:translateY(1px)}
-.btn:focus-visible,.nav a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn:active{transform:scale(.98)}
 .btn.sm{min-height:44px;padding:0 16px;font-size:15px}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.ghost:hover{background:var(--panel)}
-.fact .btn{margin-top:16px;width:auto}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:8px}
+.tag{font-size:14px;color:var(--mute)}
 /* header */
 .top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:24px;padding:8px max(5vw,16px)}
 .logo{display:flex;align-items:center;gap:12px;min-height:44px;font-family:"Fixel Display",sans-serif;font-weight:700;font-size:19px;text-decoration:none;margin-right:auto;white-space:nowrap}
 .logo svg{width:34px;height:34px;flex:none}
 .nav{display:flex;gap:4px}
-.nav a{padding:12px;border-radius:8px;text-decoration:none;color:var(--mute);font-size:15px}
+.nav a{padding:12px;border-radius:8px;text-decoration:none;color:var(--mute);font-size:15px;transition:color .15s,background-color .15s}
 .nav a:hover{color:var(--ink);background:var(--panel)}
+/* choice buttons (черги, вигляд, попереджати за) */
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mute);font-weight:600;font-size:15px;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
+.pick button:hover{color:var(--ink);background:var(--panel)}
+.pick button[aria-pressed="true"]{background:var(--key);color:var(--ink);border-color:var(--ink)}
+.try{font-size:14px;color:var(--mute);margin-bottom:12px}
 /* hero */
-.hero{padding-bottom:0;position:relative}
-.lead{display:flex;flex-direction:column;align-items:flex-start}
-.lead .sub{font-size:18px;color:var(--mute);max-width:36em;margin-top:16px}
+.hero{padding-bottom:0}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
+.sub{font-size:18px;color:var(--mute);max-width:32em;margin-top:16px}
 .cta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:24px}
 .cta small{color:var(--mute);font-size:14px}
-.day{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,40px);align-items:center;margin-top:clamp(40px,5vw,72px)}
-.dial{position:relative;aspect-ratio:1;width:100%;max-width:460px;justify-self:center}
+.where{margin-top:16px;font-size:15px;color:var(--mute);max-width:36em}
+.where a{color:var(--ink);text-underline-offset:3px}
+.dialbox{display:flex;flex-direction:column;align-items:center;gap:16px}
+.dial{position:relative;aspect-ratio:1;width:100%;max-width:440px;margin:0}
 .dial svg{position:absolute;inset:0;width:100%;height:100%}
 .dial text{font:600 14px "Fixel Text",sans-serif;fill:var(--mute)}
-.mid{position:absolute;inset:27%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
-.mid b{font-family:"Fixel Display",sans-serif;font-size:clamp(26px,4vw,36px);letter-spacing:-.02em}
+.mid{position:absolute;inset:26%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+.mid b{font-family:"Fixel Display",sans-serif;font-size:clamp(22px,3.4vw,32px);letter-spacing:-.02em;line-height:1.1}
 .mid span{font-size:14px;color:var(--mute);line-height:1.35}
-.dot{display:inline-block;width:.72em;height:.72em;border-radius:50%;vertical-align:baseline;margin-right:.35em;flex:none}
-.g{background:var(--g)}.y{background:var(--y)}.r{background:var(--r)}
-.feed{display:flex;flex-direction:column;gap:12px;max-width:520px}
-.feed .cap{font-size:14px;color:var(--mute)}
-.msg{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad) var(--rad) var(--rad) 4px;padding:12px 16px;white-space:pre-line;font-size:16.5px;line-height:1.45;position:relative}
-.msg time{display:block;text-align:right;font-size:13px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
-.msg.next{background:transparent;border-style:dashed;color:var(--mute)}
-.street{display:block;width:100%;height:clamp(70px,9vw,110px);margin-top:clamp(24px,4vw,40px)}
-.street-wrap{padding:0;line-height:0}
-.note{font-size:14px;color:var(--mute)}
-/* steps */
-.alt{background:var(--bg2)}
-.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 32px;margin-bottom:clamp(24px,3vw,40px)}
-.head p{max-width:30em;color:var(--mute)}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px clamp(24px,3vw,40px);list-style:none;margin:0;padding:0}
-.steps li{padding-top:24px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
-.steps svg{width:44px;height:44px}
-.steps p{color:var(--mute);font-size:15px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font-size:14px;padding:4px 8px;border-radius:7px;background:var(--panel);white-space:nowrap}
-/* buttons + alerts */
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
-.kb{display:flex;flex-direction:column;gap:12px}
-.key{display:grid;grid-template-columns:minmax(0,192px) minmax(0,1fr);gap:16px;align-items:center;padding:16px;border-radius:var(--rad);background:var(--panel);border:1px solid var(--line)}
-.key b{display:block;text-align:center;padding:12px 8px;border-radius:8px;background:#22306a;font-weight:600;font-size:15px;white-space:nowrap}
-.key span{color:var(--mute);font-size:15px}
-.alerts{display:flex;flex-direction:column;gap:16px}
-.alerts .msg{max-width:none}
-.alerts p{font-size:15px;color:var(--mute);margin-top:8px;padding-left:4px}
-/* colours + addresses */
-.legend{display:flex;flex-direction:column;gap:16px}
-.row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:start}
-.strip{display:flex;gap:4px;padding-top:4px}
-.strip i{height:16px;flex:1;border-radius:4px}
-.row h3{margin-bottom:4px}
-.row p{color:var(--mute);font-size:15px}
-.addr{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-.addr li{display:flex;align-items:center;gap:16px;padding:16px;border-radius:var(--rad);background:var(--panel);border:1px solid var(--line)}
-.addr .ic{width:36px;height:36px;flex:none}
+.dialbox .pick{justify-content:center}
+.street{display:block;width:100%;height:clamp(70px,9vw,110px);margin-top:clamp(32px,5vw,56px)}
+.street-wrap{line-height:0}
+/* section head */
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26em);gap:12px 40px;align-items:end;margin-bottom:clamp(28px,3.5vw,48px)}
+.head p{color:var(--mute)}
+.step{display:flex;align-items:center;gap:12px;margin-bottom:12px;color:var(--mute);font-size:15px}
+.step svg{width:28px;height:28px;flex:none}
+/* alerts demo */
+.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.ctrl{display:flex;flex-direction:column;gap:28px}
+.demo.alerts{grid-template-areas:"time chat" "opts chat";grid-template-rows:auto 1fr;row-gap:28px}
+.c-time{grid-area:time}.c-opts{grid-area:opts}.c-chat{grid-area:chat}
+.clock{display:flex;align-items:baseline;gap:12px}
+.clock b{font-family:"Fixel Display",sans-serif;font-size:44px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:repeat(48,minmax(0,1fr));gap:2px;margin-top:12px;position:relative}
+.bar i{height:28px;border-radius:3px;transition:opacity .2s}
+.bar i.past{background:var(--key)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:12px 0 0;accent-color:var(--ink);height:44px;cursor:pointer}
+.switch{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-size:15px}
+.switch input{width:22px;height:22px;accent-color:var(--ink);margin:0;cursor:pointer}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;font-size:14px;color:var(--mute)}
+.legend span{display:flex;align-items:center}
+.chat{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.chat-top{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.chat-top svg{width:36px;height:36px;flex:none}
+.chat-top b{display:block;font-size:15px}
+.chat-top span{font-size:13px;color:var(--mute)}
+.feed{display:flex;flex-direction:column;gap:8px;padding:16px;min-height:420px;justify-content:flex-end;background:var(--bg)}
+.msg{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad) var(--rad) var(--rad) 4px;padding:12px 16px;font-size:15px;line-height:1.45;max-width:94%;animation:in .25s var(--ease)}
+.msg b{display:block;margin-bottom:2px}
+.msg .ln{display:flex;align-items:center;flex-wrap:wrap}
+.msg time{display:flex;justify-content:flex-end;gap:8px;font-size:13px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+.msg.next{background:transparent;border-style:dashed;color:var(--mute);animation:none}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* addresses */
+.addrs{display:flex;flex-direction:column;gap:8px}
+.addr{display:flex;align-items:center;gap:16px;padding:12px 16px;min-height:64px;border-radius:var(--rad);background:var(--panel);border:1px solid var(--line);cursor:pointer;transition:border-color .15s,background-color .15s}
+.addr:hover{border-color:var(--mute)}
+.addr input{width:22px;height:22px;accent-color:var(--ink);margin:0;flex:none;cursor:pointer}
+.addr svg{width:36px;height:36px;flex:none}
 .addr .t{flex:1}
 .addr .t span{display:block;color:var(--mute);font-size:14px}
-.addr .st{font-size:14px;color:var(--mute);white-space:nowrap;display:flex;align-items:center;gap:8px}
-.addr .st::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid var(--mute)}
-.addr .st.on{color:var(--ink)}
-.addr .st.on::before{background:var(--acc);border-color:var(--acc)}
-.sample{font-size:14px;color:var(--mute);margin-top:12px}
+.addr:has(input:not(:checked)){background:transparent}
+.addr:has(input:not(:checked)) .t b{color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin-top:16px}
+/* looks */
+.looks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.shot{border-radius:var(--rad);overflow:hidden;border:1px solid var(--line);background:#0b1434;aspect-ratio:720/1065;display:flex;align-items:flex-start}
+.shot img{display:block;width:100%;height:auto}
+.looks .pick{margin-top:24px}
+.looks ul{margin:24px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;color:var(--mute);font-size:15px}
+.looks li{padding-top:12px;border-top:1px solid var(--line)}
+.looks li b{color:var(--ink);font-weight:600}
+/* groups */
+.groups{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.gsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.gsteps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 16px;padding:16px 0;border-top:1px solid var(--line)}
+.gsteps svg{width:28px;height:28px;grid-row:1/3}
+.gsteps p{color:var(--mute);font-size:15px}
+.gpost{border-radius:var(--rad);overflow:hidden;border:1px solid var(--line)}
+.gpost img{display:block;width:100%;height:auto}
+.gcap{font-size:14px;color:var(--mute);margin-top:12px}
+/* regions */
+.regions{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
+.regions li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.regions b{font-family:"Fixel Display","Fixel Text",sans-serif;font-size:19px;line-height:1.25}
+.regions span{grid-column:1;color:var(--mute);font-size:15px}
+.chip{font-size:14px;padding:4px 8px;border-radius:7px;background:var(--panel);white-space:nowrap;font-style:normal}
+.regions .chip{grid-column:2;grid-row:1/3}
+.regions li.off b{color:var(--mute)}
+.regions li.off .chip{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.regions-note{margin-top:24px;color:var(--mute);max-width:44em}
 /* data */
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px clamp(24px,3vw,40px)}
 .fact{padding-top:24px;border-top:1px solid var(--line)}
 .fact h3{margin-bottom:8px}
 .fact p{color:var(--mute);font-size:15px}
-.fact a{color:var(--ink);text-underline-offset:3px}
-.end{text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 40px;align-items:center}
+.fact .btn{margin-top:16px}
+.end{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 40px;align-items:center}
 .end p{color:var(--mute);margin-top:12px;max-width:34em}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
-/* regions (2026-12-15) */
-.where{margin-top:16px;font-size:15px;color:var(--mute);max-width:40em}
-.where a{color:var(--ink);text-underline-offset:3px}
-.regions{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px}
-.regions li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;align-content:center;padding:16px 0;border-top:1px solid var(--line)}
-.regions b{font-family:"Fixel Display","Fixel Text",sans-serif;font-size:19px;line-height:1.25}
-.regions span{grid-column:1;color:var(--mute);font-size:15px}
-.regions .chip{grid-column:2;grid-row:1/3;color:var(--ink);font-style:normal}
-.lead .where{grid-column:1}
-.regions li.off b{color:var(--mute)}
-.regions li.off .chip{background:transparent;border:1px solid var(--line);color:var(--mute)}
-.regions-note{margin-top:24px;color:var(--mute);max-width:44em}
-.alerts .msg .who{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
-@media(max-width:900px){.regions{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){
 .nav{display:none}
-.steps{grid-template-columns:repeat(2,minmax(0,1fr))}
-.two,.facts{grid-template-columns:minmax(0,1fr)}
-}
-@media(max-width:760px){
-.lead,.end{grid-template-columns:minmax(0,1fr)}
-.day{grid-template-columns:minmax(0,1fr)}
+.hero-grid,.demo,.looks,.groups{grid-template-columns:minmax(0,1fr)}
+.demo.alerts{grid-template-areas:"time" "chat" "opts";grid-template-rows:auto}
+.head{grid-template-columns:minmax(0,1fr)}
+.regions,.facts{grid-template-columns:minmax(0,1fr)}
 .dial{max-width:360px}
-.feed{max-width:none}
+.shot{max-width:480px}
 }
 @media(max-width:520px){
-.steps{grid-template-columns:minmax(0,1fr)}
-.key{grid-template-columns:minmax(0,1fr);gap:8px}
-.row{grid-template-columns:minmax(0,1fr);gap:8px}
 .btn{width:100%}
 .top .btn{width:auto}
+.end{grid-template-columns:minmax(0,1fr)}
+.feed{min-height:360px;padding:12px}
+.bar{gap:1px}
+.bar i{height:24px;border-radius:2px}
+.legend{grid-template-columns:minmax(0,1fr)}
 }
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -167,6 +190,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   <symbol id="i-home" viewBox="0 0 36 36"><path d="M6 17 18 7l12 10v13H6z" fill="var(--panel)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><rect x="14" y="19" width="8" height="7" rx="1.5" fill="var(--acc)"/></symbol>
   <symbol id="i-parents" viewBox="0 0 36 36"><path d="M4 20 13 12l9 8v10H4z" fill="var(--panel)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><path d="M19 15l7-6 7 6v15h-8" fill="none" stroke="var(--mute)" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="21" width="6" height="5" rx="1.2" fill="var(--acc)"/></symbol>
   <symbol id="i-work" viewBox="0 0 36 36"><rect x="9" y="5" width="18" height="25" rx="2" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><g fill="var(--line)"><rect x="13" y="9" width="4" height="3" rx="1"/><rect x="19" y="9" width="4" height="3" rx="1"/><rect x="13" y="15" width="4" height="3" rx="1"/><rect x="13" y="21" width="4" height="3" rx="1"/><rect x="19" y="21" width="4" height="3" rx="1"/></g><rect x="19" y="15" width="4" height="3" rx="1" fill="var(--acc)"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="var(--bg)"/><circle cx="32" cy="32" r="20" fill="none" stroke="var(--g)" stroke-width="6" stroke-dasharray="3.9 1.34"/><path d="M34 15 21 34h10l-3 15 14-21H32z" fill="var(--acc)"/></symbol>
 </svg>
 <header class="top">
   <div class="wrap">
@@ -175,10 +199,11 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       Коли світло
     </a>
     <nav class="nav" aria-label="Розділи">
+      <a href="#alerts">Попередження</a>
+      <a href="#addresses">Кілька адрес</a>
+      <a href="#groups">Для чатів</a>
       <a href="#regions">Області</a>
-      <a href="#start">Як почати</a>
-      <a href="#alerts">Що вміє</a>
-      <a href="#data">Дані й приватність</a>
+      <a href="#data">Приватність</a>
     </nav>
     <a class="btn sm" href="https://t.me/koli_svitlo_bot">Відкрити бота</a>
   </div>
@@ -186,44 +211,147 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 
 <main id="top">
 <section class="band hero" aria-labelledby="h1">
-  <div class="wrap">
-    <div class="lead">
-      <h1 id="h1">Графік відключень світла за&nbsp;вашою адресою</h1>
-      <p class="sub">Telegram-бот показує графік на сьогодні й завтра і сам попереджає перед відключенням&nbsp;— за&nbsp;15, 30&nbsp;хвилин чи за&nbsp;годину, як оберете.</p>
-      <p class="where">Працює в&nbsp;Миколаївській, Одеській, Львівській, Вінницькій, Кіровоградській, Дніпропетровській, Київській областях і&nbsp;в&nbsp;Києві. <a href="#regions">Звідки дані по&nbsp;кожній</a></p>
+  <div class="wrap hero-grid">
+    <div>
+      <h1 id="h1">Коли у&nbsp;вас вимкнуть світло</h1>
+      <p class="sub">Telegram-бот показує графік відключень за&nbsp;вашою адресою на&nbsp;сьогодні й&nbsp;завтра і&nbsp;сам попереджає заздалегідь.</p>
       <div class="cta">
         <a class="btn" href="https://t.me/koli_svitlo_bot">Відкрити бота в&nbsp;Telegram</a>
-        <small>@koli_svitlo_bot · неофіційний бот</small>
+        <small>@koli_svitlo_bot · безкоштовно · неофіційний</small>
       </div>
+      <p class="where">Миколаївська, Одеська, Львівська, Вінницька, Кіровоградська, Дніпропетровська, Київська області та&nbsp;Київ. <a href="#regions">Звідки дані</a></p>
     </div>
-
-    <div class="day">
-      <figure class="dial" style="margin:0" aria-label="Приклад дня: відключення 06:00–09:00 і 17:00–20:00, зараз 15:20, світло є">
+    <div class="dialbox">
+      <figure class="dial" id="dialfig">
         <svg id="dial" aria-hidden="true"></svg>
-        <div class="mid">
-          <span>Зараз <span class="num">15:20</span></span>
-          <b><span class="dot g"></span>Світло є</b>
-          <span>далі з&nbsp;<span class="num">16:00</span><br>можливе відключення</span>
+        <div class="mid" aria-live="polite">
+          <span>Зараз <span class="num" data-now></span> · за&nbsp;графіком</span>
+          <b id="midState"></b>
+          <span id="midNext"></span>
         </div>
       </figure>
-      <div class="feed" aria-label="Повідомлення бота за цей день">
-        <p class="cap">Так виглядає один день у&nbsp;чаті з&nbsp;ботом</p>
-        <div class="msg"><b>Опубліковано графік на&nbsp;завтра</b><time>вчора, 20:14</time></div>
-        <div class="msg"><b>Через 15 хв можливе відключення</b>
-<span class="dot y"></span><span class="num">05:00–06:00</span> можливе
-<span class="dot r"></span><span class="num">06:00–09:00</span> відключення (3&nbsp;год)
-<span class="dot y"></span><span class="num">09:00–10:00</span> можуть увімкнути
-Без світла від&nbsp;3 до&nbsp;5&nbsp;год<time>04:45</time></div>
-        <div class="msg"><b>Графік на сьогодні змінився</b>
-Відключень стало менше на&nbsp;1&nbsp;год
-<span class="num">16:00–17:00</span>: було <span class="dot r"></span>відключення, тепер <span class="dot y"></span>можливе відключення<time>12:10</time></div>
-        <div class="msg next">о <span class="num">15:45</span> прийде наступне попередження</div>
-        <p class="note">Приклад дня, не реальний графік.</p>
+      <div>
+        <p class="try" style="text-align:center">Приклад дня. Оберіть чергу</p>
+        <div class="pick" data-pick="q" role="group" aria-label="Черга для прикладу">
+          <button type="button" data-v="1.1" aria-pressed="true">Черга 1.1</button>
+          <button type="button" data-v="3.2" aria-pressed="false">Черга 3.2</button>
+          <button type="button" data-v="5.1" aria-pressed="false">Черга 5.1</button>
+        </div>
       </div>
     </div>
   </div>
 </section>
 <div class="street-wrap" aria-hidden="true"><svg class="street" id="street" preserveAspectRatio="xMidYMax slice"></svg></div>
+
+<section class="band alt" id="alerts" aria-labelledby="h-alerts">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="step"><svg viewBox="0 0 44 44" data-q="1" aria-hidden="true"></svg>Попередження</p>
+      <h2 id="h-alerts">Бот пише сам, перед відключенням</h2></div>
+      <p>Посуньте час доби й&nbsp;подивіться, що прийде в&nbsp;чат. Попереджати можна за&nbsp;15, 30 хвилин чи за&nbsp;годину.</p>
+    </div>
+    <div class="demo alerts">
+      <div class="ctrl c-time">
+        <div>
+          <div class="clock"><b class="num" data-now></b><span class="tag" id="clockState"></span></div>
+          <div class="bar" id="bar" aria-hidden="true"></div>
+          <div class="axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+          <label class="tag" for="time" style="display:block;margin-top:12px">Час доби</label>
+          <input type="range" id="time" min="0" max="1435" step="5" value="920">
+        </div>
+      </div>
+      <div class="ctrl c-opts">
+        <div>
+          <p class="try">Попереджати за</p>
+          <div class="pick" data-pick="lead" role="group" aria-label="За скільки попереджати">
+            <button type="button" data-v="15" aria-pressed="true">15 хв</button>
+            <button type="button" data-v="30" aria-pressed="false">30 хв</button>
+            <button type="button" data-v="60" aria-pressed="false">годину</button>
+          </div>
+        </div>
+        <label class="switch"><input type="checkbox" id="quiet" checked>Тиха ніч: з&nbsp;23:00 до&nbsp;07:00 без звуку</label>
+        <div class="legend">
+          <span><i class="dot g"></i>світло є</span>
+          <span><i class="dot y"></i>можливе відключення</span>
+          <span><i class="dot r"></i>відключення</span>
+          <span><i class="dot y"></i>після червоного — можуть увімкнути</span>
+        </div>
+      </div>
+      <div class="chat c-chat" aria-label="Чат з ботом, приклад">
+        <div class="chat-top"><svg aria-hidden="true"><use href="#i-bot"/></svg><div><b>Коли світло</b><span>бот · приклад, черга <span data-q></span></span></div></div>
+        <div class="feed" id="feed" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="addresses" aria-labelledby="h-addr">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="step"><svg viewBox="0 0 44 44" data-q="2" aria-hidden="true"></svg>Адреси</p>
+      <h2 id="h-addr">Дім, батьки, робота&nbsp;— в&nbsp;одному чаті</h2></div>
+      <p>Адресу вказуєте один раз: /start, область, вулиця, будинок. Чергу бот визначить сам. Не&nbsp;хочете адресу&nbsp;— оберіть тільки чергу.</p>
+    </div>
+    <div class="demo">
+      <div>
+        <p class="try">Позначте адреси, які додали в&nbsp;бота</p>
+        <div class="addrs">
+          <label class="addr"><input type="checkbox" data-addr="0" checked><svg aria-hidden="true"><use href="#i-home"/></svg><span class="t"><b>Дім</b><span>Миколаївська · черга 1.1</span></span></label>
+          <label class="addr"><input type="checkbox" data-addr="1" checked><svg aria-hidden="true"><use href="#i-parents"/></svg><span class="t"><b>Батьки</b><span>Одеська · черга 3.2</span></span></label>
+          <label class="addr"><input type="checkbox" data-addr="2"><svg aria-hidden="true"><use href="#i-work"/></svg><span class="t"><b>Робота</b><span>Київ · черга 5.1</span></span></label>
+        </div>
+        <p class="note">До&nbsp;5 адрес, можна в&nbsp;різних областях. Сповіщення вмикаються для кожної окремо, а&nbsp;кілька адрес на&nbsp;одній черзі&nbsp;— одне сповіщення.</p>
+      </div>
+      <div class="chat" aria-label="Відповідь бота на кнопку «Світло зараз», приклад">
+        <div class="chat-top"><svg aria-hidden="true"><use href="#i-bot"/></svg><div><b>Коли світло</b><span>кнопка «Світло зараз» · приклад</span></div></div>
+        <div class="feed" id="nowfeed" style="min-height:0" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="looks" aria-labelledby="h-looks">
+  <div class="wrap looks">
+    <div>
+      <p class="step"><svg viewBox="0 0 44 44" data-q="3" aria-hidden="true"></svg>Картинка</p>
+      <h2 id="h-looks">Графік картинкою, щоб переслати рідним</h2>
+      <p class="mute" style="margin-top:16px;max-width:30em">Той самий графік однією картинкою: сьогодні, завтра, ремонти. Вигляд обираєте самі&nbsp;— в&nbsp;боті їх 11.</p>
+      <div class="pick" data-pick="look" role="group" aria-label="Вигляд картинки">
+        <button type="button" data-v="cells" aria-pressed="true">Клітинки</button>
+        <button type="button" data-v="hours" aria-pressed="false">Години</button>
+        <button type="button" data-v="cards" aria-pressed="false">Картки</button>
+        <button type="button" data-v="clock" aria-pressed="false">Годинник</button>
+      </div>
+      <ul>
+        <li><b>Клітинки по&nbsp;пів години</b>&nbsp;— як таблиця Миколаївобленерго, з&nbsp;позначкою «зараз».</li>
+        <li><b>Кнопка «Змінити вигляд»</b> під картинкою&nbsp;— приклади всіх видів, обраний запам’ятовується.</li>
+      </ul>
+    </div>
+    <figure class="shot" style="margin:0"><img id="lookImg" src="img/look-cells.webp" width="720" height="1065" alt="Приклад картинки графіка: вигляд «Клітинки», вул. Сонячна, 1, черга 1.1" loading="lazy"></figure>
+  </div>
+</section>
+
+<section class="band" id="groups" aria-labelledby="h-groups">
+  <div class="wrap">
+    <div class="head">
+      <div><p class="step"><svg viewBox="0 0 44 44" data-q="4" aria-hidden="true"></svg>Чати</p>
+      <h2 id="h-groups">Графік для чату будинку чи&nbsp;ОСББ</h2></div>
+      <p>Бот публікує графік у&nbsp;груповому чаті сам: один пост на&nbsp;всі черги, які обрали адміни.</p>
+    </div>
+    <div class="groups">
+      <ol class="gsteps">
+        <li><svg viewBox="0 0 44 44" data-q="1" aria-hidden="true"></svg><h3>Додайте бота в&nbsp;групу</h3><p>Як звичайного учасника.</p></li>
+        <li><svg viewBox="0 0 44 44" data-q="2" aria-hidden="true"></svg><h3>Адмін натискає /setup</h3><p>Область і&nbsp;черги будинку. Налаштовувати можуть лише адміни чату.</p></li>
+        <li><svg viewBox="0 0 44 44" data-q="3" aria-hidden="true"></svg><h3>Пости приходять самі</h3><p>«Опубліковано графік» і&nbsp;«Графік змінився». У&nbsp;Миколаївській і&nbsp;Львівській&nbsp;— ще ремонти й&nbsp;аварії вашого населеного пункту.</p></li>
+        <li><svg viewBox="0 0 44 44" data-q="4" aria-hidden="true"></svg><h3>/grafik&nbsp;— коли треба зараз</h3><p>Будь-хто в&nbsp;чаті отримає актуальний графік.</p></li>
+      </ol>
+      <figure style="margin:0">
+        <div class="gpost"><img src="img/group-post.webp" width="720" height="599" alt="Приклад поста бота в груповому чаті: черги 1.1, 3.1 і 5.1 на сьогодні" loading="lazy"></div>
+        <figcaption class="gcap">Приклад поста в&nbsp;груповому чаті</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
 
 <section class="band alt" id="regions" aria-labelledby="h-regions">
   <div class="wrap">
@@ -242,93 +370,28 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
       <li><b>Київська</b><span>ДТЕК Київські регіональні електромережі, через відкрите дзеркало</span><i class="chip">за чергою</i></li>
       <li class="off"><b>Запорізька</b><span>Сайт обленерго зараз не відповідає боту</span><i class="chip">тимчасово недоступна</i></li>
     </ul>
-    <p class="regions-note">Вашої області немає? Оберіть її в&nbsp;боті й&nbsp;натисніть «Повідомити мене»: напишемо один раз, коли запрацює. Дані Вінницької та&nbsp;Київської областей бот отримує завдяки відкритим проєктам gpv-voe-vinnytsia та&nbsp;outage-data-ua&nbsp;— дякуємо їхнім авторам.</p>
+    <p class="regions-note">Вашої області немає? Оберіть її в&nbsp;боті й&nbsp;натисніть «Повідомити мене»: бот напише один раз, коли запрацює. Дані Вінницької та&nbsp;Київської областей бот отримує завдяки відкритим проєктам gpv-voe-vinnytsia та&nbsp;outage-data-ua&nbsp;— дякуємо їхнім авторам.</p>
   </div>
 </section>
 
-<section class="band" id="start" aria-labelledby="h-start">
-  <div class="wrap">
-    <div class="head">
-      <h2 id="h-start">Адресу вказуєте один раз</h2>
-      <p>Далі бот сам стежить за&nbsp;графіком і&nbsp;пише, коли щось змінюється. Нічого оновлювати вручну не&nbsp;треба.</p>
-    </div>
-    <ol class="steps">
-      <li><svg viewBox="0 0 44 44" data-q="1" aria-hidden="true"></svg><h3>Натисніть /start</h3><p>Відкрийте @koli_svitlo_bot у&nbsp;Telegram і&nbsp;запустіть його.</p></li>
-      <li><svg viewBox="0 0 44 44" data-q="2" aria-hidden="true"></svg><h3>Оберіть область і&nbsp;адресу</h3><div class="chips"><span class="chip">населений пункт</span><span class="chip">вулиця</span><span class="chip">будинок</span></div><p>Кнопками або назвою: пошук пробачає помилки й&nbsp;російську розкладку. Не хочете вказувати адресу&nbsp;— натисніть «Без адреси» і&nbsp;оберіть свою чергу.</p></li>
-      <li><svg viewBox="0 0 44 44" data-q="3" aria-hidden="true"></svg><h3>Бот визначить чергу</h3><p>Чергу будинку бот бере з&nbsp;даних обленерго. Якщо в&nbsp;будинку кілька груп, спитає вашу&nbsp;— вона є&nbsp;в&nbsp;квитанції.</p></li>
-      <li><svg viewBox="0 0 44 44" data-q="4" aria-hidden="true"></svg><h3>Отримуйте графік</h3><p>Графік на сьогодні й&nbsp;завтра одразу, далі&nbsp;— попередження і&nbsp;кожна зміна.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section class="band alt" id="alerts" aria-labelledby="h-alerts">
-  <div class="wrap">
-    <div class="head">
-      <h2 id="h-alerts">П’ять кнопок меню і&nbsp;сповіщення</h2>
-      <p>Бот відповідає на кнопки меню, а&nbsp;важливе надсилає сам.</p>
-    </div>
-    <div class="two">
-      <div class="kb">
-        <div class="key"><b>Графік текстом</b><span>Сьогодні й&nbsp;завтра з&nbsp;позначкою «зараз», ремонти, що буде далі. Статус можна закріпити вгорі чату&nbsp;— бот сам його оновлюватиме.</span></div>
-        <div class="key"><b>Графік картинкою</b><span>Те саме однією картинкою, щоб переслати в&nbsp;сімейний чат. Вигляд картинки можна змінити.</span></div>
-        <div class="key"><b>Світло зараз</b><span>Чи є світло за&nbsp;графіком зараз і&nbsp;коли зміниться&nbsp;— по&nbsp;всіх ваших адресах одразу.</span></div>
-        <div class="key"><b>Мої адреси</b><span>До&nbsp;5 адрес: додати, перейменувати, обрати основну, вимкнути сповіщення для однієї з&nbsp;них.</span></div>
-        <div class="key"><b>Сповіщення</b><span>Які сповіщення надсилати, за&nbsp;скільки попереджати й&nbsp;тиха ніч з&nbsp;23:00 до&nbsp;07:00&nbsp;— без звуку.</span></div>
-      </div>
-      <div class="alerts">
-        <div><div class="msg"><span class="who">Дім · Батьки — ГПВ 1.1</span><b>Через 30 хв відключення</b>
-<span class="dot r"></span><span class="num">17:00–20:00</span> відключення (3&nbsp;год)</div><p>Кілька адрес на&nbsp;одній черзі&nbsp;— одне сповіщення, а&nbsp;не&nbsp;кілька.</p></div>
-        <div><div class="msg"><b>Графік на сьогодні змінився</b>
-<span class="num">17:00–18:00</span>: було <span class="dot r"></span>відключення, тепер <span class="dot g"></span>світло є</div><p>Пишемо, що саме змінилось, а&nbsp;не просто «графік оновлено».</p></div>
-        <div><div class="msg"><b>Через 15 хв&nbsp;— планові роботи</b>
-<span class="num">10:00–16:00</span></div><p>Ремонти й&nbsp;аварії по&nbsp;вашому будинку&nbsp;— там, де обленерго їх публікує.</p></div>
-        <p class="sample">Дати й&nbsp;час у&nbsp;повідомленнях наведено для прикладу.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="colors" aria-labelledby="h-colors">
-  <div class="wrap two">
-    <div>
-      <h2 id="h-colors" style="margin-bottom:28px">Що означають кольори</h2>
-      <div class="legend">
-        <div class="row"><div class="strip"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i></div><div><h3>Світло є</h3><p>За графіком відключень немає.</p></div></div>
-        <div class="row"><div class="strip"><i class="g"></i><i class="y"></i><i class="y"></i><i class="r"></i></div><div><h3>Можливе відключення</h3><p>Обленерго може вимкнути світло в&nbsp;цей час, а&nbsp;може й&nbsp;ні. Бот попередить заздалегідь.</p></div></div>
-        <div class="row"><div class="strip"><i class="r"></i><i class="r"></i><i class="y"></i><i class="g"></i></div><div><h3>Можуть увімкнути</h3><p>Жовтий одразу після червоного: у&nbsp;цей час світло можуть повернути.</p></div></div>
-        <div class="row"><div class="strip"><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i></div><div><h3>Відключення</h3><p>За графіком світла не&nbsp;буде.</p></div></div>
-      </div>
-    </div>
-    <div>
-      <h2 style="margin-bottom:28px">До&nbsp;5 адрес в&nbsp;одному чаті</h2>
-      <ul class="addr">
-        <li><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="t"><b>Дім</b> · основна<span>графік відкривається першим</span></span><span class="st on">сповіщення увімк.</span></li>
-        <li><svg class="ic" aria-hidden="true"><use href="#i-parents"/></svg><span class="t"><b>Батьки</b><span>знати, чи є світло в&nbsp;рідних</span></span><span class="st on">сповіщення увімк.</span></li>
-        <li><svg class="ic" aria-hidden="true"><use href="#i-work"/></svg><span class="t"><b>Робота</b><span>подивитись графік, коли треба</span></span><span class="st">сповіщення вимк.</span></li>
-      </ul>
-      <p class="sample">Адреси можуть бути в&nbsp;різних областях. Назву обираєте самі, сповіщення вмикаються для кожної адреси окремо.</p>
-    </div>
-  </div>
-</section>
-
-<section class="band alt" id="data" aria-labelledby="h-data">
+<section class="band" id="data" aria-labelledby="h-data">
   <div class="wrap">
     <div class="head">
       <h2 id="h-data">Дані й&nbsp;приватність</h2>
-      <p>Чесно про те, як це працює і&nbsp;де можуть бути неточності.</p>
+      <p>Як це працює і&nbsp;де можуть бути неточності.</p>
     </div>
     <div class="facts">
-      <div class="fact"><h3>Графік&nbsp;— це план</h3><p>Бот бере графіки із&nbsp;сайтів і&nbsp;каналів обленерго та&nbsp;перевіряє їх щохвилини або раз на&nbsp;5&nbsp;хвилин, залежно від джерела. Буває, що обленерго вмикає раніше чи пізніше графіка, а&nbsp;бот показує саме графік і&nbsp;так і&nbsp;пише: «за графіком». Офіційне джерело&nbsp;— сайт обленерго.</p></div>
-      <div class="fact"><h3>Що бот зберігає</h3><p>Ваш Telegram id, адреси з&nbsp;назвами й&nbsp;чергами, налаштування сповіщень. Імен, телефонів і&nbsp;особових рахунків бот не&nbsp;зберігає й&nbsp;нікому нічого не&nbsp;передає. Адресу можна не&nbsp;вказувати зовсім: оберіть чергу, і&nbsp;графік з&nbsp;нагадуваннями працюватимуть так само, лише без ремонтів по&nbsp;будинку. Команда /privacy показує, що збережено, кнопка «Залишити тільки черги» прибирає адреси, а&nbsp;«Видалити мої дані» стирає все.</p></div>
+      <div class="fact"><h3>Графік&nbsp;— це план</h3><p>Бот бере графіки із&nbsp;сайтів і&nbsp;каналів обленерго й&nbsp;перевіряє їх щохвилини або раз на&nbsp;5&nbsp;хвилин, залежно від джерела. Обленерго буває вмикає раніше чи пізніше&nbsp;— бот показує саме графік і&nbsp;так і&nbsp;пише: «за графіком». Офіційне джерело&nbsp;— сайт обленерго.</p></div>
+      <div class="fact"><h3>Що бот зберігає</h3><p>Ваш Telegram id, адреси з&nbsp;назвами й&nbsp;чергами, налаштування сповіщень. Імен, телефонів і&nbsp;особових рахунків не&nbsp;зберігає й&nbsp;нікому нічого не&nbsp;передає. /privacy показує, що збережено: «Залишити тільки черги» прибирає адреси, «Видалити мої дані» стирає все.</p></div>
       <div class="fact"><h3>Бот неофіційний</h3><p>Його зробив житель Миколаївської області на&nbsp;ентузіазмі, обленерго до&nbsp;нього не&nbsp;причетні. Скільки бот проживе, залежить від донатів і&nbsp;вашої підтримки.</p><a class="btn sm ghost" href="https://send.monobank.ua/jar/81Z88a9WP9" target="_blank" rel="noopener">Підтримати бота</a></div>
     </div>
   </div>
 </section>
 
-<section class="band" aria-labelledby="h-end">
+<section class="band alt" aria-labelledby="h-end">
   <div class="wrap end">
     <div>
-      <h2 id="h-end">Вкажіть адресу і&nbsp;більше не перевіряйте графік вручну</h2>
+      <h2 id="h-end">Вкажіть адресу й&nbsp;більше не&nbsp;перевіряйте графік вручну</h2>
       <p>Займе хвилину: /start, область, кілька кнопок&nbsp;— і&nbsp;бот уже стежить за&nbsp;вашим графіком.</p>
     </div>
     <a class="btn" href="https://t.me/koli_svitlo_bot">Відкрити бота в&nbsp;Telegram</a>
@@ -339,7 +402,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 <footer class="band" style="padding-block:24px">
   <div class="wrap">
     <span>Коли світло · <a href="https://t.me/koli_svitlo_bot">@koli_svitlo_bot</a> · 2026</span>
-    <span>Неофіційний бот. Дані з&nbsp;сайтів і&nbsp;каналів обленерго. <a href="https://send.monobank.ua/jar/81Z88a9WP9" target="_blank" rel="noopener">Підтримати бота</a></span>
+    <span>Неофіційний бот. Дані з&nbsp;сайтів і&nbsp;каналів обленерго. Графіки на&nbsp;сторінці&nbsp;— приклади.</span>
   </div>
 </footer>
 
@@ -347,76 +410,184 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
 {
 const NS='http://www.w3.org/2000/svg';
 const C={g:'var(--g)',y:'var(--y)',r:'var(--r)'};
-// Sample day by hour ranges [from, to, colour]; half-hour cells
-const plan=[[0,5,'g'],[5,6,'y'],[6,9,'r'],[9,10,'y'],[10,16,'g'],[16,17,'y'],[17,20,'r'],[20,20.5,'y'],[20.5,24,'g']];
-const cells=Array.from({length:48},(_,i)=>{const h=i/2;return plan.find(p=>h>=p[0]&&h<p[1])[2]});
-const NOW=15+20/60;
+// Приклади днів по чергах: [від, до (години), колір]; change — подія «Графік змінився»
+const PLANS={
+  '1.1':{p:[[0,5,'g'],[5,6,'y'],[6,9,'r'],[9,10,'y'],[10,16,'g'],[16,17,'y'],[17,20,'r'],[20,20.5,'y'],[20.5,24,'g']],change:{t:12*60+10,from:16,to:17,was:'r',now:'y'}},
+  '3.2':{p:[[0,2,'r'],[2,2.5,'y'],[2.5,9,'g'],[9,9.5,'y'],[9.5,13,'r'],[13,14,'y'],[14,20,'g'],[20,21,'y'],[21,24,'r']],change:{t:8*60+40,from:13,to:14,was:'r',now:'y'}},
+  '5.1':{p:[[0,7,'g'],[7,8,'y'],[8,11,'r'],[11,11.5,'y'],[11.5,18,'g'],[18,18.5,'y'],[18.5,22,'r'],[22,23,'y'],[23,24,'g']],change:{t:14*60+5,from:18,to:18.5,was:'r',now:'y'}}
+};
+const ADDR=[{name:'Дім',q:'1.1'},{name:'Батьки',q:'3.2'},{name:'Робота',q:'5.1'}];
+const S={q:'1.1',t:15*60+20,lead:15,quiet:true,look:'cells'};
+const cellsOf=q=>Array.from({length:48},(_,i)=>{const h=i/2;return PLANS[q].p.find(p=>h>=p[0]&&h<p[1])[2]});
+const hm=m=>{m=Math.round(m);if(m>=1440)return '24:00';return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const dur=min=>{if(min<60)return min+' хв';const h=min/60;return (Number.isInteger(h)?h:String(h).replace('.',','))+' год'};
+const dot=k=>`<i class="dot ${k}"></i>`;
+// Блоки без світла (поспіль не зелені клітинки) і їхні частини
+function blocks(q){
+  const c=cellsOf(q),out=[];let i=0;
+  while(i<48){
+    if(c[i]==='g'){i++;continue}
+    const s=i;while(i<48&&c[i]!=='g')i++;
+    const runs=[];let j=s;
+    while(j<i){const k=c[j],a=j;while(j<i&&c[j]===k)j++;runs.push({k,from:a*30,to:j*30})}
+    out.push({from:s*30,to:i*30,runs});
+  }
+  return out;
+}
+function rowText(run,seenRed){
+  const span=`<span class="num">${hm(run.from)}–${hm(run.to)}</span>`;
+  if(run.k==='r')return `<span class="ln">${dot('r')}${span}&nbsp;відключення (${dur(run.to-run.from)})</span>`;
+  return `<span class="ln">${dot('y')}${span}&nbsp;${seenRed?'можуть увімкнути':'можливе'}</span>`;
+}
+function reminder(b,lead){
+  const what=b.runs[0].k==='r'?'відключення':'можливе відключення';
+  let seenRed=false,rows='';
+  for(const r of b.runs){rows+=rowText(r,seenRed);if(r.k==='r')seenRed=true}
+  const low=b.runs.filter(r=>r.k==='r').reduce((a,r)=>a+r.to-r.from,0),high=b.to-b.from;
+  let tail='';
+  if(low===0)tail=`<span class="ln">Можливо без світла до&nbsp;${dur(high)}</span>`;
+  else if(low!==high)tail=`<span class="ln">Без світла від ${dur(low).replace(' год','')} до&nbsp;${dur(high)}</span>`;
+  return {head:`Через ${lead===60?'годину':lead+' хв'} ${what}`,body:rows+tail};
+}
+const NAMES={g:'світло є',y:'можливе відключення',r:'відключення'};
+// Стан у момент t: колір і коли зміниться
+function stateAt(q,t){
+  const c=cellsOf(q),i=Math.min(47,Math.floor(t/30)),k=c[i];
+  let j=i;while(j<48&&c[j]===k)j++;
+  return {k,until:j*30,next:j<48?c[j]:null};
+}
+function stateWords(q,t){
+  const s=stateAt(q,t);
+  if(s.k==='g')return {k:'g',title:'Світло є',next:s.next?`далі з&nbsp;<span class="num">${hm(s.until)}</span> ${NAMES[s.next]}`:'відключень до кінця доби немає'};
+  if(s.k==='y')return {k:'y',title:'Можливе відключення',next:`до&nbsp;<span class="num">${hm(s.until)}</span>`};
+  return {k:'r',title:'Відключення',next:`до&nbsp;<span class="num">${hm(s.until)}</span>`};
+}
+// --- кільце доби ---
 const arc=(cx,cy,r1,r2,a1,a2)=>{
   const p=(r,a)=>[cx+r*Math.sin(a),cy-r*Math.cos(a)].map(v=>v.toFixed(2)).join(' ');
   const big=a2-a1>Math.PI?1:0;
   return `M${p(r2,a1)}A${r2} ${r2} 0 ${big} 1 ${p(r2,a2)}L${p(r1,a2)}A${r1} ${r1} 0 ${big} 0 ${p(r1,a1)}Z`;
 };
-const s=document.getElementById('dial');
-const drawDial=()=>{
-  const W=s.clientWidth;if(!W)return;
-  const c=W/2,R=c-24,r=R*0.74,gap=0.012;
+const dialSvg=document.getElementById('dial');
+function drawDial(){
+  const W=dialSvg.clientWidth;if(!W)return;
+  const c=W/2,R=c-24,r=R*0.74,gap=0.012,now=S.t/60,cells=cellsOf(S.q);
   let h='';
   cells.forEach((k,i)=>{
     const a1=i/48*2*Math.PI+gap,a2=(i+1)/48*2*Math.PI-gap;
-    const past=(i+1)/2<=NOW;
-    h+=`<path d="${arc(c,c,r,R,a1,a2)}" fill="${C[k]}" opacity="${past?0.45:1}"/>`;
+    h+=`<path d="${arc(c,c,r,R,a1,a2)}" fill="${(i+1)/2<=now?'var(--key)':C[k]}"/>`;
   });
   for(let t=0;t<24;t++){
     const a=t/24*2*Math.PI,long=t%6===0;
-    const x1=c+(r-4)*Math.sin(a),y1=c-(r-4)*Math.cos(a),x2=c+(r-(long?14:8))*Math.sin(a),y2=c-(r-(long?14:8))*Math.cos(a);
-    h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--line)" stroke-width="${long?2.5:1.5}"/>`;
+    h+=`<line x1="${c+(r-4)*Math.sin(a)}" y1="${c-(r-4)*Math.cos(a)}" x2="${c+(r-(long?14:8))*Math.sin(a)}" y2="${c-(r-(long?14:8))*Math.cos(a)}" stroke="var(--line)" stroke-width="${long?2.5:1.5}"/>`;
   }
-  [0,6,12,18].forEach(t=>{
-    const a=t/24*2*Math.PI,x=c+(R+13)*Math.sin(a),y=c-(R+13)*Math.cos(a)+5;
-    h+=`<text x="${x}" y="${y}" text-anchor="middle">${String(t).padStart(2,'0')}</text>`;
-  });
-  const a=NOW/24*2*Math.PI;
-  const hx=c+(R+6)*Math.sin(a),hy=c-(R+6)*Math.cos(a),bx=c+(r-20)*Math.sin(a),by=c-(r-20)*Math.cos(a);
+  [0,6,12,18].forEach(t=>{const a=t/24*2*Math.PI;h+=`<text x="${c+(R+13)*Math.sin(a)}" y="${c-(R+13)*Math.cos(a)+5}" text-anchor="middle">${String(t).padStart(2,'0')}</text>`});
+  const a=now/24*2*Math.PI,hx=c+(R+6)*Math.sin(a),hy=c-(R+6)*Math.cos(a),bx=c+(r-20)*Math.sin(a),by=c-(r-20)*Math.cos(a);
   h+=`<line x1="${bx}" y1="${by}" x2="${hx}" y2="${hy}" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="6" fill="var(--ink)"/>`;
-  s.innerHTML=h;
-};
-const dialObs=new ResizeObserver(drawDial);dialObs.observe(s);
-
-// Street of houses: some windows lit, some dark
+  dialSvg.innerHTML=h;
+}
+new ResizeObserver(drawDial).observe(dialSvg);
+// --- смуга доби в демо ---
+const bar=document.getElementById('bar');
+function drawBar(){
+  const now=S.t;bar.innerHTML=cellsOf(S.q).map((k,i)=>`<i class="${k}${(i+1)*30<=now?' past':''}"></i>`).join('');
+}
+// --- стрічка повідомлень ---
+const feed=document.getElementById('feed');
+const quietAt=m=>S.quiet&&(m>=23*60||m<7*60);
+function msg(head,body,time,m){
+  const q=m!=null&&quietAt(m)?'<span>без звуку</span>':'';
+  return `<div class="msg"><b>${head}</b>${body||''}<time>${q}<span>${time}</span></time></div>`;
+}
+let lastFeed='';
+function drawFeed(){
+  const t=S.t,ev=[];
+  ev.push({m:-1,html:msg('Опубліковано графік на&nbsp;завтра','','вчора, 20:14',null)});
+  for(const b of blocks(S.q)){
+    const at=b.from-S.lead;if(at<0||at>t)continue;
+    const r=reminder(b,S.lead);ev.push({m:at,html:msg(r.head,r.body,hm(at),at)});
+  }
+  const ch=PLANS[S.q].change;
+  if(ch.t<=t)ev.push({m:ch.t,html:msg('Графік на&nbsp;сьогодні змінився',`<span class="ln"><span class="num">${hm(ch.from*60)}–${hm(ch.to*60)}</span>: було&nbsp;${dot(ch.was)}${NAMES[ch.was]}, тепер&nbsp;${dot(ch.now)}${NAMES[ch.now]}</span>`,hm(ch.t),ch.t)});
+  ev.sort((a,b)=>a.m-b.m);
+  const nextAt=blocks(S.q).map(b=>b.from-S.lead).filter(m=>m>t).sort((a,b)=>a-b)[0];
+  const next=nextAt!=null?`<div class="msg next">о&nbsp;<span class="num">${hm(nextAt)}</span> прийде наступне попередження</div>`:'<div class="msg next">Сьогодні попереджень більше не&nbsp;буде</div>';
+  const html=ev.slice(-4).map(e=>e.html).join('')+next;
+  if(html!==lastFeed){feed.innerHTML=html;lastFeed=html}
+}
+// --- «Світло зараз» по адресах ---
+const nowfeed=document.getElementById('nowfeed');
+function drawNow(){
+  const picked=[...document.querySelectorAll('[data-addr]')].filter(x=>x.checked).map(x=>ADDR[+x.dataset.addr]);
+  if(!picked.length){nowfeed.innerHTML='<div class="msg next">Позначте хоча б одну адресу</div>';return}
+  const rows=picked.map(a=>{const w=stateWords(a.q,S.t);return `<span class="ln" style="margin-top:6px"><b style="display:inline;margin:0">${a.name}</b>&nbsp;·&nbsp;${dot(w.k)}${w.title.toLowerCase()}, ${w.next}</span>`}).join('');
+  nowfeed.innerHTML=msg('Світло зараз',rows,hm(S.t),null);
+}
+// --- оновлення всього ---
+const timeInput=document.getElementById('time');
+function render(){
+  document.querySelectorAll('[data-now]').forEach(e=>e.textContent=hm(S.t));
+  document.querySelectorAll('[data-q]').forEach(e=>{if(e.tagName==='SPAN')e.textContent=S.q});
+  const w=stateWords(S.q,S.t);
+  document.getElementById('midState').innerHTML=dot(w.k)+w.title;
+  document.getElementById('midNext').innerHTML=w.next;
+  document.getElementById('clockState').innerHTML=`${dot(w.k)}${w.title.toLowerCase()}`;
+  document.getElementById('dialfig').setAttribute('aria-label',`Приклад дня, черга ${S.q}: зараз ${hm(S.t)}, ${w.title.toLowerCase()}`);
+  drawDial();drawBar();drawFeed();drawNow();
+}
+document.querySelectorAll('[data-pick]').forEach(g=>{
+  g.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    const key=g.dataset.pick,v=b.dataset.v;
+    if(key==='lead')S.lead=+v;
+    else if(key==='q')S.q=v;
+    else if(key==='look'){S.look=v;setLook()}
+    render();
+  });
+});
+timeInput.addEventListener('input',()=>{S.t=+timeInput.value;render()});
+document.getElementById('quiet').addEventListener('change',e=>{S.quiet=e.target.checked;lastFeed='';render()});
+document.querySelectorAll('[data-addr]').forEach(x=>x.addEventListener('change',drawNow));
+// --- вигляд картинки ---
+const LOOKS={cells:['look-cells',720,1065,'Клітинки по&nbsp;пів години</b>&nbsp;— як таблиця Миколаївобленерго, з&nbsp;позначкою «зараз».'],
+  hours:['look-hours',720,578,'Години в&nbsp;рядок</b>&nbsp;— як у&nbsp;ДТЕК, ремонти окремою смугою.'],
+  cards:['look-cards',720,763,'Картки з&nbsp;групою</b>&nbsp;— як на&nbsp;сайті Львівобленерго: «з&nbsp;12:00 по&nbsp;12:30».'],
+  clock:['look-clock',720,901,'Годинник доби</b>&nbsp;— сьогодні й&nbsp;завтра двома циферблатами.']};
+const NAMES_UA={cells:'Клітинки',hours:'Години',cards:'Картки',clock:'Годинник'};
+function setLook(){
+  const [f,w,h,txt]=LOOKS[S.look],img=document.getElementById('lookImg');
+  img.src=`img/${f}.webp`;img.width=w;img.height=h;img.alt=`Приклад картинки графіка: вигляд «${NAMES_UA[S.look]}», вул. Сонячна, 1, черга 1.1`;
+  img.parentElement.style.aspectRatio=`${w}/${h}`;
+  document.querySelector('#looks li').innerHTML='<b>'+txt;
+}
+// --- вулиця: будинки з вікнами, частина темна ---
 const st=document.getElementById('street');
-const drawStreet=()=>{
+function drawStreet(){
   const W=Math.max(st.clientWidth,360),H=st.clientHeight||100;
   st.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  let seed=7,h='';
-  const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-  let x=-10;
+  let seed=7,h='',x=-10;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
   while(x<W){
     const w=60+rnd()*70,ht=H*(0.45+rnd()*0.45),y=H-ht,tall=rnd()>0.6;
-    const roof=tall?`<rect x="${x}" y="${y}" width="${w}" height="${ht}" fill="#16234f"/>`:`<path d="M${x} ${y+16}L${x+w/2} ${y-6}L${x+w} ${y+16}V${H}H${x}Z" fill="#16234f"/>`;
-    h+=roof;
-    const lit=rnd()>0.45;
-    const cols=Math.max(2,Math.floor(w/26)),rows=Math.max(1,Math.floor((ht-26)/26));
+    h+=tall?`<rect x="${x}" y="${y}" width="${w}" height="${ht}" fill="#16234f"/>`:`<path d="M${x} ${y+16}L${x+w/2} ${y-6}L${x+w} ${y+16}V${H}H${x}Z" fill="#16234f"/>`;
+    const lit=rnd()>0.45,cols=Math.max(2,Math.floor(w/26)),rows=Math.max(1,Math.floor((ht-26)/26));
     for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
-      const wx=x+8+i*((w-16)/cols),wy=y+22+j*26;
-      if(wy+14>H-4)continue;
+      const wx=x+8+i*((w-16)/cols),wy=y+22+j*26;if(wy+14>H-4)continue;
       const on=lit&&rnd()>0.25;
       h+=`<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="${((w-16)/cols-7).toFixed(1)}" height="13" rx="2" fill="${on?'var(--acc)':'#0c1638'}" opacity="${on?0.85:1}"/>`;
     }
     x+=w+4+rnd()*10;
   }
   st.innerHTML=h;
-};
-const streetObs=new ResizeObserver(drawStreet);streetObs.observe(st);
-
-// Step markers: ring of 4 quarters, n lit
+}
+new ResizeObserver(drawStreet).observe(st);
+// --- маркери кроків: чверті кільця ---
 document.querySelectorAll('svg[data-q]').forEach(el=>{
   const n=+el.dataset.q;let h='';
-  for(let i=0;i<4;i++){
-    const a1=i/4*2*Math.PI+0.12,a2=(i+1)/4*2*Math.PI-0.12;
-    h+=`<path d="${arc(22,22,13,20,a1,a2)}" fill="${i<n?'var(--acc)':'var(--line)'}"/>`;
-  }
+  for(let i=0;i<4;i++){const a1=i/4*2*Math.PI+0.12,a2=(i+1)/4*2*Math.PI-0.12;h+=`<path d="${arc(22,22,13,20,a1,a2)}" fill="${i<n?'var(--acc)':'var(--line)'}"/>`}
   el.innerHTML=h;
 });
+render();
 }
 </script>
 </body>
