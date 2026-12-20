@@ -99,7 +99,15 @@ button{font:inherit;color:inherit}
 .bar i{height:28px;border-radius:3px;transition:opacity .2s}
 .bar i.past{background:var(--key)}
 .axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px;font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;margin:12px 0 0;accent-color:var(--ink);height:44px;cursor:pointer}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:8px 0 0;background:transparent;cursor:pointer;--p:64%}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--ink),var(--ink)) 0/var(--p) 100% no-repeat,var(--line)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--ink);border:4px solid var(--bg2);box-shadow:0 0 0 1px var(--ink)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:4px solid var(--bg2);box-shadow:0 0 0 1px var(--ink)}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--ink)}
+input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--ink)}
 .switch{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-size:15px}
 .switch input{width:22px;height:22px;accent-color:var(--ink);margin:0;cursor:pointer}
 .legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;font-size:14px;color:var(--mute)}
@@ -546,7 +554,9 @@ document.querySelectorAll('[data-pick]').forEach(g=>{
     render();
   });
 });
-timeInput.addEventListener('input',()=>{S.t=+timeInput.value;render()});
+const fill=()=>timeInput.style.setProperty('--p',(S.t/1435*100).toFixed(2)+'%');
+timeInput.addEventListener('input',()=>{S.t=+timeInput.value;fill();render()});
+fill();
 document.getElementById('quiet').addEventListener('change',e=>{S.quiet=e.target.checked;lastFeed='';render()});
 document.querySelectorAll('[data-addr]').forEach(x=>x.addEventListener('change',drawNow));
 // --- вигляд картинки ---
