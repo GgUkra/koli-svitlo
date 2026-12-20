@@ -162,6 +162,14 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--ink
 .regions li.off b{color:var(--mute)}
 .regions li.off .chip{background:transparent;border:1px solid var(--line);color:var(--mute)}
 .regions-note{margin-top:24px;color:var(--mute);max-width:44em}
+/* news (T-157, блок генерирует tools/build_changelog.py) */
+.news{list-style:none;margin:0;padding:0}
+.news>li{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:8px 40px;padding:20px 0;border-top:1px solid var(--line)}
+.news time{font-family:"Fixel Display","Fixel Text",sans-serif;font-weight:700;font-size:19px;line-height:1.25;font-variant-numeric:tabular-nums}
+.news ul{margin:0;padding-left:1.1em;color:var(--mute)}
+.news ul li+li{margin-top:8px}
+.news-all{margin-top:24px}
+@media(max-width:900px){.news>li{grid-template-columns:minmax(0,1fr)}}
 /* data */
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px clamp(24px,3vw,40px)}
 .fact{padding-top:24px;border-top:1px solid var(--line)}
@@ -382,7 +390,22 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </section>
 
-<section class="band" id="data" aria-labelledby="h-data">
+<!-- changelog:start -->
+<section class="band" id="news" aria-labelledby="h-news">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="h-news">Що нового</h2>
+      <p>Бот живий і&nbsp;оновлюється. Останні зміни, які видно в&nbsp;Telegram.</p>
+    </div>
+    <ol class="news">
+      <li><time datetime="2026-12-20">20 грудня 2026</time><ul><li>Графік своєї черги можна надіслати в будь-який чат: наберіть @koli_svitlo_bot і номер черги, наприклад 3.1.</li><li>Під графіком з’явилася кнопка «Надіслати графік у чат».</li></ul></li>
+    </ol>
+    <a class="btn sm ghost news-all" href="zminy/">Усі зміни</a>
+  </div>
+</section>
+<!-- changelog:end -->
+
+<section class="band alt" id="data" aria-labelledby="h-data">
   <div class="wrap">
     <div class="head">
       <h2 id="h-data">Дані й&nbsp;приватність</h2>
@@ -396,7 +419,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-betw
   </div>
 </section>
 
-<section class="band alt" aria-labelledby="h-end">
+<section class="band" aria-labelledby="h-end">
   <div class="wrap end">
     <div>
       <h2 id="h-end">Вкажіть адресу й&nbsp;більше не&nbsp;перевіряйте графік вручну</h2>

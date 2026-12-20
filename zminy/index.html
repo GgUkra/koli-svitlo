@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Що нового — Коли світло</title>
+<meta name="description" content="Що змінилося в Telegram-боті «Коли світло»: нові області, функції й виправлення. Графік відключень світла за вашою адресою.">
+<meta property="og:title" content="Що нового — Коли світло">
+<meta property="og:description" content="Нові області, функції й виправлення бота «Коли світло».">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ggukra.github.io/koli-svitlo/zminy/">
+<meta property="og:image" content="https://ggukra.github.io/koli-svitlo/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Коли світло: кільце доби з графіком відключень і жовта блискавка">
+<meta property="og:locale" content="uk_UA">
+<link rel="canonical" href="https://ggukra.github.io/koli-svitlo/zminy/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1330'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%233ccf78' stroke-width='7' stroke-dasharray='5 2.5'/%3E%3Cpath d='M35 13 21 35h10l-3 16 15-23H33z' fill='%23ffd54a'/%3E%3C/svg%3E">
+<style>
+/* Згенеровано tools/build_changelog.py з docs/changelog.md — правити там. Стиль — docs/design.md, як на головній. */
+@font-face{font-family:"Fixel Display";src:url(../fonts/FixelDisplay-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Fixel Text";src:url(../fonts/FixelText-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Fixel Text";src:url(../fonts/FixelText-SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{color-scheme:dark;--bg:#0a1330;--bg2:#0f1b42;--panel:#15224f;--line:#26366e;--ink:#f4efe4;--mute:#b0b8d3;--acc:#ffd54a;--g:#3ccf78}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Fixel Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1{font:700 clamp(32px,5.2vw,54px)/1.08 "Fixel Display","Fixel Text",system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 12px}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:24px;padding:8px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:12px;min-height:44px;font:700 19px "Fixel Display",sans-serif;text-decoration:none;margin-right:auto;white-space:nowrap}
+.logo svg{width:36px;height:36px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--acc);color:#0a1330;font-weight:600;font-size:15px;text-decoration:none}
+.btn:hover{background:#ffe27e}
+.lead{color:var(--mute);max-width:36em;margin-bottom:32px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:8px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute);padding:24px max(5vw,16px)}
+.news{list-style:none;margin:0;padding:0}
+.news>li{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:8px 40px;padding:20px 0;border-top:1px solid var(--line)}
+.news time{font-family:"Fixel Display","Fixel Text",sans-serif;font-weight:700;font-size:19px;line-height:1.25;font-variant-numeric:tabular-nums}
+.news ul{margin:0;padding-left:1.1em;color:var(--mute)}
+.news ul li+li{margin-top:8px}
+.news-all{margin-top:24px}
+@media(max-width:900px){.news>li{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="../" aria-label="Коли світло, на головну">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="var(--g)" stroke-width="7" stroke-dasharray="4.2 1.56"/><path d="M35 12 20 35h11l-3 17 16-24H33z" fill="var(--acc)"/></svg>
+      Коли світло
+    </a>
+    <a class="btn" href="https://t.me/koli_svitlo_bot">Відкрити бота</a>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap">
+    <h1>Що нового</h1>
+    <p class="lead">Що змінилося в&nbsp;боті: нові області, функції й&nbsp;помітні виправлення. Нові зміни&nbsp;— зверху.</p>
+    <ol class="news">
+      <li><time datetime="2026-12-20">20 грудня 2026</time><ul><li>Графік своєї черги можна надіслати в будь-який чат: наберіть @koli_svitlo_bot і номер черги, наприклад 3.1.</li><li>Під графіком з’явилася кнопка «Надіслати графік у чат».</li></ul></li>
+    </ol>
+  </div>
+</main>
+<footer>
+  <div class="wrap">Коли світло · <a href="https://t.me/koli_svitlo_bot">@koli_svitlo_bot</a> · Неофіційний бот. Дані з&nbsp;сайтів і&nbsp;каналів обленерго.</div>
+</footer>
+</body>
+</html>
